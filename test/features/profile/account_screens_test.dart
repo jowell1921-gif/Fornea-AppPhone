@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:fornea/core/network/api_client.dart';
 import 'package:fornea/dev/sample_account_source.dart';
 import 'package:fornea/features/orders/presentation/orders_screen.dart';
 import 'package:fornea/features/orders/presentation/widgets/order_tile.dart';
@@ -7,6 +8,7 @@ import 'package:fornea/features/profile/data/account_source.dart';
 import 'package:fornea/features/profile/presentation/profile_screen.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../helpers/fake_api.dart';
 import '../../helpers/fake_auth.dart';
 
 Future<void> _pump(
@@ -24,6 +26,16 @@ Future<void> _pump(
       overrides: [
         if (source != null) accountSourceProvider.overrideWithValue(source),
         sessionOverride(signedIn ? fakeSession() : null),
+        dioProvider.overrideWithValue(
+          fakeDio(
+            FakeHttpAdapter({
+              '/me': (
+                status: 200,
+                body: meJson(username: 'cliente', phone: '+34 600 000 000'),
+              ),
+            }),
+          ),
+        ),
       ],
       child: MaterialApp(home: screen),
     ),
@@ -64,7 +76,7 @@ void main() {
         );
 
         expect(find.textContaining('DATOS DE EJEMPLO'), findsOneWidget);
-        expect(find.text('HOLA, CLIENTE PRUEBA'), findsOneWidget);
+        expect(find.text('HOLA, CLIENTE'), findsOneWidget);
         expect(find.text('180'), findsOneWidget);
         expect(
           find.text('Te faltan 70 puntos para «Recompensa de ejemplo».'),

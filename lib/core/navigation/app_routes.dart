@@ -19,6 +19,9 @@ abstract final class AppRoutes {
   static const String register = '/register';
   static const String forgotPassword = '/forgot-password';
 
+  /// «Editar mis datos» (pantalla completa).
+  static const String editProfile = '/account/edit';
+
   /// Solo existe en modo debug.
   static const String devComponents = '/dev/components';
 }

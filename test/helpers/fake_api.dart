@@ -10,7 +10,8 @@ typedef FakeResponse = ({int status, Object? body});
 class FakeHttpAdapter implements HttpClientAdapter {
   FakeHttpAdapter(this.routes);
 
-  /// Ruta (`/products`) → respuesta. Se puede cambiar durante la prueba.
+  /// Ruta (`/products`) o método y ruta (`PATCH /me`) → respuesta. Se puede cambiar durante
+  /// la prueba.
   final Map<String, FakeResponse> routes;
 
   /// Rutas pedidas, en orden, para comprobar cuántas llamadas se hicieron.
@@ -27,7 +28,9 @@ class FakeHttpAdapter implements HttpClientAdapter {
   ) async {
     requests.add(options.path);
     bodies.add(options.data);
-    final route = routes[options.path];
+    // Primero «MÉTODO /ruta» (p. ej. «PATCH /me»); si no, solo la ruta.
+    final route =
+        routes['${options.method} ${options.path}'] ?? routes[options.path];
     if (route == null || route.body == null) {
       throw DioException.connectionError(
         requestOptions: options,
@@ -161,4 +164,26 @@ Map<String, Object?> quoteLineJson({
         'priceDelta': '0.00',
       },
   ],
+};
+
+/// `GET /me` tal como lo devuelve el backend (incluidos roles, que la app ignora).
+Map<String, Object?> meJson({
+  String? username,
+  String? phone,
+  bool marketingConsent = false,
+}) => {
+  'data': {
+    'id': 'user-1',
+    'email': 'cliente@example.com',
+    'fullName': 'Cliente Prueba',
+    'username': username,
+    'phone': phone,
+    'profileComplete': username != null && phone != null,
+    'marketingConsent': marketingConsent,
+    'roles': <String>[],
+    'permissions': <String>[],
+    'selfAdminAvailable': false,
+    'ownDataOnly': false,
+    'createdAt': '2026-03-14T10:00:00.000Z',
+  },
 };

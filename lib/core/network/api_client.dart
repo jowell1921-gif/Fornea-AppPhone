@@ -41,6 +41,10 @@ class ApiClient {
   Future<Object?> post(String path, {Object? body}) =>
       _send(() => _dio.post<Object?>(path, data: body));
 
+  /// `PATCH` con un cuerpo JSON; devuelve el contenido de `data` igual que [get].
+  Future<Object?> patch(String path, {Object? body}) =>
+      _send(() => _dio.patch<Object?>(path, data: body));
+
   Future<Object?> _send(Future<Response<Object?>> Function() request) async {
     try {
       final response = await request();

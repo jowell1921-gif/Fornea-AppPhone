@@ -1,7 +1,6 @@
 import 'package:fornea/features/loyalty/domain/loyalty_account.dart';
 import 'package:fornea/features/orders/domain/order_summary.dart';
 import 'package:fornea/features/profile/data/account_source.dart';
-import 'package:fornea/features/profile/domain/profile.dart';
 
 /// SOLO DESARROLLO: DATOS DE EJEMPLO de un cliente ficticio, hasta tener sesión (Fase 5).
 ///
@@ -13,20 +12,6 @@ class SampleAccountSource implements AccountSource {
 
   @override
   bool get isSample => true;
-
-  @override
-  Future<Profile> fetchProfile() async => Profile.fromJson(const {
-    'id': 'sample-user',
-    'email': 'cliente@example.com',
-    'fullName': 'Cliente de ejemplo',
-    'username': 'ejemplo',
-    'phone': null,
-    'profileComplete': true,
-    'marketingConsent': false,
-    'roles': <String>[],
-    'permissions': <String>[],
-    'createdAt': '2026-03-14T10:00:00.000Z',
-  });
 
   @override
   Future<LoyaltyAccount> fetchLoyaltyAccount() async =>
