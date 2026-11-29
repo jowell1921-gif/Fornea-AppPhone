@@ -3,8 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 /// SOLO DESARROLLO: aviso visible de que lo que hay debajo son datos de ejemplo, no reales.
 ///
-/// Se usa mientras una pantalla no puede mostrar datos reales (por ejemplo, porque necesita
-/// iniciar sesión y eso llega en la Fase 5). Nunca aparece en la app publicada.
+/// Lo usa la galería de componentes (solo desarrollo). Nunca aparece en la app publicada.
 class SampleDataBanner extends StatelessWidget {
   const SampleDataBanner({
     this.detail = 'solo visible en modo desarrollo',

@@ -204,12 +204,11 @@ class _CheckoutBar extends StatelessWidget {
             // Solo con un importe válido del servidor.
             onPressed: total == null
                 ? null
-                // Finalizar exige sesión (Fase 5) y el checkout llega en la Fase 6.
+                // El checkout (modalidad, hora, pago) llega en la Fase 6.
                 : () => ScaffoldMessenger.of(context).showSnackBar(
                     const SnackBar(
                       content: Text(
-                        'Finalizar el pedido llegará con el inicio de sesión y el pago '
-                        '(Fases 5 y 6).',
+                        'Finalizar el pedido llegará con el pago (Fase 6).',
                       ),
                     ),
                   ),

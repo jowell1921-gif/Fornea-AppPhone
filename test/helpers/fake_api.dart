@@ -20,6 +20,9 @@ class FakeHttpAdapter implements HttpClientAdapter {
   /// Cuerpos enviados (en los `POST`), en el mismo orden que [requests].
   final List<Object?> bodies = [];
 
+  /// Cada petición con su método, para localizar, por ejemplo, el cuerpo del `PATCH`.
+  final List<({String method, String path, Object? body})> calls = [];
+
   @override
   Future<ResponseBody> fetch(
     RequestOptions options,
@@ -28,6 +31,7 @@ class FakeHttpAdapter implements HttpClientAdapter {
   ) async {
     requests.add(options.path);
     bodies.add(options.data);
+    calls.add((method: options.method, path: options.path, body: options.data));
     // Primero «MÉTODO /ruta» (p. ej. «PATCH /me»); si no, solo la ruta.
     final route =
         routes['${options.method} ${options.path}'] ?? routes[options.path];

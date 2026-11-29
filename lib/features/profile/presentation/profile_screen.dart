@@ -4,7 +4,6 @@ import 'package:fornea/core/navigation/app_routes.dart';
 import 'package:fornea/core/network/error_messages.dart';
 import 'package:fornea/core/theme/app_spacing.dart';
 import 'package:fornea/core/widgets/section_heading.dart';
-import 'package:fornea/dev/sample_data_banner.dart';
 import 'package:fornea/features/auth/data/auth_repository.dart';
 import 'package:fornea/features/auth/presentation/widgets/auth_form_parts.dart';
 import 'package:fornea/features/orders/presentation/widgets/order_tile.dart';
@@ -29,24 +28,44 @@ class ProfileScreen extends ConsumerWidget {
 
     return Scaffold(
       appBar: AppBar(title: const Text('Tu cuenta')),
-      body: ListView(
-        padding: const EdgeInsets.all(AppSpacing.md),
-        children: [
-          if (hasAccount)
-            const _AccountSections()
-          else
-            const SizedBox(
-              height: 360,
-              child: SignInRequired(
-                icon: Icons.person_outline,
-                message: 'Consulta tus puntos de FORNEA CLUB y tus pedidos.',
+      // Deslizar hacia abajo vuelve a pedir el perfil, los puntos y los pedidos.
+      body: RefreshIndicator(
+        onRefresh: () => _refresh(ref),
+        child: ListView(
+          padding: const EdgeInsets.all(AppSpacing.md),
+          children: [
+            if (hasAccount)
+              const _AccountSections()
+            else
+              const SizedBox(
+                height: 360,
+                child: SignInRequired(
+                  icon: Icons.person_outline,
+                  message: 'Consulta tus puntos de FORNEA CLUB y tus pedidos.',
+                ),
               ),
-            ),
-          const SizedBox(height: AppSpacing.lg),
-          const _MoreSection(),
-        ],
+            const SizedBox(height: AppSpacing.lg),
+            const _MoreSection(),
+          ],
+        ),
       ),
     );
+  }
+
+  Future<void> _refresh(WidgetRef ref) async {
+    if (!ref.read(hasAccountProvider)) return;
+    ref
+      ..invalidate(meProvider)
+      ..invalidate(loyaltyAccountProvider)
+      ..invalidate(recentTransactionsProvider)
+      ..invalidate(myOrdersProvider);
+    // Se espera a que lleguen para que el indicador no desaparezca antes de tiempo. Los
+    // errores ya los muestra cada sección.
+    await Future.wait([
+      ref.read(meProvider.future),
+      ref.read(loyaltyAccountProvider.future),
+      ref.read(myOrdersProvider.future),
+    ]).catchError((Object _) => <Object?>[]);
   }
 }
 
@@ -82,12 +101,7 @@ class _AccountSections extends ConsumerWidget {
           const SizedBox(height: AppSpacing.md),
           _MyDataCard(profile: profile),
           const SizedBox(height: AppSpacing.lg),
-          if (ref.watch(isSampleAccountProvider))
-            const _SampleActivity()
-          else
-            const Text(
-              'Muy pronto verás aquí tus puntos de FORNEA CLUB y tus pedidos.',
-            ),
+          const _Activity(),
         ],
       ),
       _ => const Padding(
@@ -209,9 +223,9 @@ class _MyDataCard extends StatelessWidget {
   }
 }
 
-/// SOLO DESARROLLO y hasta la tarea 5.4: puntos y pedidos de ejemplo, bien marcados.
-class _SampleActivity extends ConsumerWidget {
-  const _SampleActivity();
+/// Puntos de FORNEA CLUB y últimos pedidos del cliente, desde la API.
+class _Activity extends ConsumerWidget {
+  const _Activity();
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -241,10 +255,6 @@ class _SampleActivity extends ConsumerWidget {
       (final account?, final orders?) => Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          const SampleDataBanner(
-            detail: 'tus puntos y pedidos reales llegan en la tarea 5.4',
-          ),
-          const SizedBox(height: AppSpacing.md),
           PointsCard(
             account: account,
             transactions: transactions.value ?? const [],
@@ -259,14 +269,14 @@ class _SampleActivity extends ConsumerWidget {
             ),
           ),
           const SizedBox(height: AppSpacing.sm),
-          if (orders.isEmpty)
+          if (orders.orders.isEmpty)
             const Text(
               'Todavía no has hecho ningún pedido. Cuando hagas el primero, aquí verás '
               'su estado.',
             )
           else
             // Los tres más recientes; el historial completo está en la pestaña Pedidos.
-            for (final order in orders.take(3))
+            for (final order in orders.orders.take(3))
               Padding(
                 padding: const EdgeInsets.only(bottom: AppSpacing.sm),
                 child: OrderTile(order: order),

@@ -26,6 +26,9 @@ final apiClientProvider = Provider<ApiClient>(
   (ref) => ApiClient(ref.watch(dioProvider)),
 );
 
+/// Una página de una lista: los elementos (sin interpretar) y cuántos hay en total.
+typedef ApiPage = ({Object? data, int total});
+
 /// Envuelve Dio con las convenciones de la API de FORNEA: respuestas `{ "data": … }` y errores
 /// `{ "error": { "code", … } }`. Los repositorios solo reciben `data` o un [ApiException].
 class ApiClient {
@@ -36,6 +39,30 @@ class ApiClient {
   /// `GET` que devuelve el contenido de `data`, sin convertir: cada repositorio lo interpreta.
   Future<Object?> get(String path, {Map<String, Object?>? query}) =>
       _send(() => _dio.get<Object?>(path, queryParameters: query));
+
+  /// `GET` de una lista paginada (`?page=&pageSize=`, máximo 50): devuelve `data` y el total
+  /// de elementos que indica `meta.total`.
+  Future<ApiPage> getPage(
+    String path, {
+    required int page,
+    required int pageSize,
+  }) async {
+    try {
+      final response = await _dio.get<Object?>(
+        path,
+        queryParameters: {'page': page, 'pageSize': pageSize},
+      );
+      return switch (response.data) {
+        {'data': final Object? data, 'meta': {'total': final int total}} => (
+          data: data,
+          total: total,
+        ),
+        _ => throw const UnexpectedResponseException('Falta "data" o "meta"'),
+      };
+    } on DioException catch (error) {
+      throw _translate(error);
+    }
+  }
 
   /// `POST` con un cuerpo JSON; devuelve el contenido de `data` igual que [get].
   Future<Object?> post(String path, {Object? body}) =>

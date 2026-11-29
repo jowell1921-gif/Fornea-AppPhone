@@ -16,10 +16,7 @@ final meProvider = AsyncNotifierProvider<MeController, Profile?>(
 class MeController extends AsyncNotifier<Profile?> {
   @override
   Future<Profile?> build() async {
-    final userId = ref.watch(
-      authSessionProvider.select((session) => session.value?.user.id),
-    );
-    if (userId == null) return null;
+    if (ref.watch(currentUserIdProvider) == null) return null;
     return ref.watch(profileRepositoryProvider).fetchMe();
   }
 

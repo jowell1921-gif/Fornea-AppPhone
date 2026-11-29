@@ -67,7 +67,7 @@ void main() {
     await tester.pumpAndSettle();
 
     // Solo los campos permitidos, nunca el correo.
-    expect(adapter.bodies.last, {
+    expect(adapter.calls.lastWhere((call) => call.method == 'PATCH').body, {
       'fullName': 'Cliente Prueba',
       'username': 'cliente',
       'phone': '+34 600 000 000',

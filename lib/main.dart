@@ -1,14 +1,11 @@
-import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:fornea/app.dart';
 import 'package:fornea/core/config/app_config.dart';
 import 'package:fornea/core/network/retry_policy.dart';
 import 'package:fornea/core/theme/font_licenses.dart';
-import 'package:fornea/dev/sample_account_source.dart';
 import 'package:fornea/features/auth/data/auth_providers.dart';
 import 'package:fornea/features/auth/data/secure_session_storage.dart';
-import 'package:fornea/features/profile/data/account_source.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
@@ -22,13 +19,7 @@ Future<void> main() async {
   runApp(
     ProviderScope(
       retry: apiRetryPolicy,
-      overrides: [
-        supabaseClientProvider.overrideWithValue(supabase),
-        // SOLO DESARROLLO y hasta la tarea 5.4: Perfil y Pedidos muestran DATOS DE EJEMPLO.
-        // `kDebugMode` es constante: en la versión publicada esta línea desaparece.
-        if (kDebugMode)
-          accountSourceProvider.overrideWithValue(const SampleAccountSource()),
-      ],
+      overrides: [supabaseClientProvider.overrideWithValue(supabase)],
       child: const ForneaApp(),
     ),
   );

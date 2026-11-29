@@ -17,6 +17,14 @@ final authSessionProvider = StreamProvider<Session?>((ref) async* {
   yield* auth.onAuthStateChange.map((state) => state.session);
 });
 
+/// Id del usuario con sesión, o `null`. Los datos de la cuenta lo observan para recargarse
+/// solo al cambiar de usuario (entrar, salir), no cada vez que se renueva el token.
+final currentUserIdProvider = Provider<String?>(
+  (ref) => ref.watch(
+    authSessionProvider.select((session) => session.value?.user.id),
+  ),
+);
+
 /// La sesión vista desde el cliente HTTP (token, renovar, cerrar).
 final sessionTokensProvider = Provider<SessionTokens?>((ref) {
   final auth = ref.watch(supabaseClientProvider)?.auth;
