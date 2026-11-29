@@ -12,7 +12,7 @@ import 'package:fornea/features/profile/presentation/widgets/sign_in_required.da
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// Historial de pedidos del cliente, del más reciente al más antiguo.
+/// Historial de pedidos del cliente, del mÃ¡s reciente al mÃ¡s antiguo.
 class OrdersScreen extends ConsumerWidget {
   const OrdersScreen({super.key});
 
@@ -22,14 +22,14 @@ class OrdersScreen extends ConsumerWidget {
     if (!ref.watch(hasAccountProvider)) {
       body = const SignInRequired(
         icon: Icons.receipt_long_outlined,
-        message: 'Aquí verás el estado y el historial de tus pedidos.',
+        message: 'AquÃ­ verÃ¡s el estado y el historial de tus pedidos.',
       );
     } else {
       body = switch (ref.watch(myOrdersProvider)) {
         AsyncData(value: []) => EmptyState(
           icon: Icons.receipt_long_outlined,
-          title: 'Aún no tienes pedidos',
-          message: 'Cuando hagas el primero, aquí verás su estado.',
+          title: 'AÃºn no tienes pedidos',
+          message: 'Cuando hagas el primero, aquÃ­ verÃ¡s su estado.',
           action: FilledButton(
             onPressed: () => context.go(AppRoutes.catalog),
             child: const Text('Ver la carta'),
@@ -40,7 +40,7 @@ class OrdersScreen extends ConsumerWidget {
           children: [
             if (ref.watch(isSampleAccountProvider)) ...[
               const SampleDataBanner(
-                detail: 'tus pedidos reales llegan en la Fase 5',
+                detail: 'tus pedidos reales llegan en la tarea 5.4',
               ),
               const SizedBox(height: AppSpacing.md),
             ],

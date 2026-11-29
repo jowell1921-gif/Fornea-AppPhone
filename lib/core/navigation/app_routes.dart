@@ -14,6 +14,11 @@ abstract final class AppRoutes {
   /// FORNEA CLUB (pantalla completa, se abre desde Inicio y Perfil).
   static const String club = '/club';
 
+  /// Acceso a la cuenta (pantalla completa).
+  static const String login = '/login';
+  static const String register = '/register';
+  static const String forgotPassword = '/forgot-password';
+
   /// Solo existe en modo debug.
   static const String devComponents = '/dev/components';
 }

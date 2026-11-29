@@ -7,10 +7,13 @@ import 'package:fornea/features/profile/data/account_source.dart';
 import 'package:fornea/features/profile/presentation/profile_screen.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../helpers/fake_auth.dart';
+
 Future<void> _pump(
   WidgetTester tester,
   Widget screen, {
   AccountSource? source,
+  bool signedIn = false,
 }) async {
   tester.view
     ..physicalSize = const Size(1080, 2400)
@@ -20,6 +23,7 @@ Future<void> _pump(
     ProviderScope(
       overrides: [
         if (source != null) accountSourceProvider.overrideWithValue(source),
+        sessionOverride(signedIn ? fakeSession() : null),
       ],
       child: MaterialApp(home: screen),
     ),
@@ -56,10 +60,11 @@ void main() {
           tester,
           const ProfileScreen(),
           source: const SampleAccountSource(),
+          signedIn: true,
         );
 
         expect(find.textContaining('DATOS DE EJEMPLO'), findsOneWidget);
-        expect(find.text('HOLA, EJEMPLO'), findsOneWidget);
+        expect(find.text('HOLA, CLIENTE PRUEBA'), findsOneWidget);
         expect(find.text('180'), findsOneWidget);
         expect(
           find.text('Te faltan 70 puntos para «Recompensa de ejemplo».'),
@@ -78,6 +83,7 @@ void main() {
         tester,
         const OrdersScreen(),
         source: const SampleAccountSource(),
+        signedIn: true,
       );
 
       expect(find.textContaining('DATOS DE EJEMPLO'), findsOneWidget);

@@ -1,9 +1,9 @@
+import 'package:fornea/core/navigation/app_routes.dart';
 import 'package:fornea/core/widgets/empty_state.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Lo que ve quien no ha iniciado sesión en una pantalla que la necesita (Perfil, Pedidos).
-///
-/// El inicio de sesión llega en la Fase 5: hasta entonces el botón está desactivado.
 class SignInRequired extends StatelessWidget {
   const SignInRequired({required this.icon, required this.message, super.key});
 
@@ -16,10 +16,18 @@ class SignInRequired extends StatelessWidget {
       icon: icon,
       title: 'Inicia sesión',
       message: '$message Usa la misma cuenta que en la web.',
-      action: const FilledButton(
-        // Se activará con el inicio de sesión (Fase 5).
-        onPressed: null,
-        child: Text('INICIAR SESIÓN · MUY PRONTO'),
+      action: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          FilledButton(
+            onPressed: () => context.push(AppRoutes.login),
+            child: const Text('INICIAR SESIÓN'),
+          ),
+          TextButton(
+            onPressed: () => context.push(AppRoutes.register),
+            child: const Text('Crear cuenta'),
+          ),
+        ],
       ),
     );
   }

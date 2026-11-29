@@ -5,6 +5,7 @@ import 'package:fornea/core/network/error_messages.dart';
 import 'package:fornea/core/theme/app_spacing.dart';
 import 'package:fornea/core/widgets/section_heading.dart';
 import 'package:fornea/dev/sample_data_banner.dart';
+import 'package:fornea/features/auth/data/auth_repository.dart';
 import 'package:fornea/features/orders/presentation/widgets/order_tile.dart';
 import 'package:fornea/features/profile/presentation/account_providers.dart';
 import 'package:fornea/features/profile/presentation/widgets/account_header.dart';
@@ -45,18 +46,58 @@ class ProfileScreen extends ConsumerWidget {
   }
 }
 
-/// Lo que exige sesión: cabecera, puntos y últimos pedidos.
+/// Lo que exige sesión: cabecera (real) con «Cerrar sesión», puntos y últimos pedidos.
 class _AccountSections extends ConsumerWidget {
   const _AccountSections();
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final profile = ref.watch(profileProvider);
+    final profile = ref.watch(sessionProfileProvider);
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        if (profile != null) AccountHeader(profile: profile),
+        const SizedBox(height: AppSpacing.sm),
+        Align(
+          alignment: AlignmentDirectional.centerEnd,
+          child: TextButton.icon(
+            onPressed: () => _signOut(context, ref),
+            icon: const Icon(Icons.logout),
+            label: const Text('Cerrar sesión'),
+          ),
+        ),
+        const SizedBox(height: AppSpacing.sm),
+        if (ref.watch(isSampleAccountProvider))
+          const _SampleActivity()
+        else
+          const Text(
+            'Muy pronto verás aquí tus puntos de FORNEA CLUB y tus pedidos.',
+          ),
+      ],
+    );
+  }
+
+  Future<void> _signOut(BuildContext context, WidgetRef ref) async {
+    final messenger = ScaffoldMessenger.of(context);
+    await ref.read(authRepositoryProvider)?.signOut();
+    messenger.showSnackBar(
+      const SnackBar(content: Text('Has cerrado la sesión.')),
+    );
+  }
+}
+
+/// SOLO DESARROLLO y hasta la tarea 5.4: puntos y pedidos de ejemplo, bien marcados.
+class _SampleActivity extends ConsumerWidget {
+  const _SampleActivity();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
     final account = ref.watch(loyaltyAccountProvider);
     final transactions = ref.watch(recentTransactionsProvider);
     final orders = ref.watch(myOrdersProvider);
 
-    final error = profile.error ?? account.error ?? orders.error;
+    final error = account.error ?? orders.error;
     if (error != null) {
       return Column(
         children: [
@@ -64,7 +105,6 @@ class _AccountSections extends ConsumerWidget {
           const SizedBox(height: AppSpacing.sm),
           OutlinedButton.icon(
             onPressed: () => ref
-              ..invalidate(profileProvider)
               ..invalidate(loyaltyAccountProvider)
               ..invalidate(recentTransactionsProvider)
               ..invalidate(myOrdersProvider),
@@ -75,17 +115,13 @@ class _AccountSections extends ConsumerWidget {
       );
     }
 
-    return switch ((profile.value, account.value, orders.value)) {
-      (final profile?, final account?, final orders?) => Column(
+    return switch ((account.value, orders.value)) {
+      (final account?, final orders?) => Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          if (ref.watch(isSampleAccountProvider)) ...[
-            const SampleDataBanner(
-              detail: 'el inicio de sesión llega en la Fase 5',
-            ),
-            const SizedBox(height: AppSpacing.md),
-          ],
-          AccountHeader(profile: profile),
+          const SampleDataBanner(
+            detail: 'tus puntos y pedidos reales llegan en la tarea 5.4',
+          ),
           const SizedBox(height: AppSpacing.md),
           PointsCard(
             account: account,
