@@ -27,15 +27,21 @@ flutter run          # compila y abre la app en el emulador o el móvil conectad
 En VS Code basta con elegir el dispositivo en la barra de estado y pulsar **F5**. Con la app en marcha,
 al guardar un archivo se aplica la recarga en caliente.
 
-### Servidor al que se conecta
+### Servidor y cuentas: archivo de configuración
 
-La app usa la API de FORNEA. En **debug**, si no se indica otra cosa, se conecta al backend local
-del proyecto web visto desde el emulador (`10.0.2.2` es el `localhost` del PC):
+La app lee de un archivo JSON, al compilar, a qué servidor se conecta y con qué proyecto de
+Supabase (las cuentas, las mismas que en la web):
 
-| Variable | Por defecto en debug | Para qué |
-|---|---|---|
-| `API_BASE_URL` | `http://10.0.2.2:4000/api/v1` | API REST |
-| `WEB_BASE_URL` | `http://10.0.2.2:3000` | Web: sirve las imágenes con rutas relativas (`/image/…`) |
+| Variable | Para qué |
+|---|---|
+| `API_BASE_URL` | API REST |
+| `WEB_BASE_URL` | Web: sirve las imágenes con rutas relativas (`/image/…`) |
+| `SUPABASE_URL` | Proyecto de Supabase Auth (el mismo que la web) |
+| `SUPABASE_PUBLISHABLE_KEY` | Clave **publicable** de Supabase (`sb_publishable_…`). Nunca la secreta |
+
+Los archivos reales (`config/dev.json` para el móvil, `config/emulator.json` para el emulador)
+**no se suben a Git**; en el repositorio solo está la plantilla `config/dev.example.json`. Para
+crearlos, copia la plantilla y rellénala con los valores de `NEXT_PUBLIC_SUPABASE_*` de la web.
 
 Antes de lanzar la app, arranca el backend y la web de `Pizzeria FORNO` (cada uno en su terminal):
 
@@ -46,20 +52,23 @@ cd frontend; npm run dev             # web en http://localhost:3000
 ```
 
 **En un móvil Android real por cable USB** (depuración USB activada; en Xiaomi también «Instalar
-vía USB»), `10.0.2.2` no existe. Se crea un túnel por el cable para que el `localhost` del móvil sea
-el del PC, y se lanza indicando esas direcciones:
+vía USB»). Desde la carpeta de la app, se crea un túnel por el cable para que el `localhost` del
+móvil sea el del PC (repetirlo cada vez que se reconecta el cable) y se lanza:
 
 ```powershell
 adb devices                                    # muestra el número de serie del móvil
-adb reverse tcp:4000 tcp:4000                  # API (repetir al reconectar el cable)
+adb reverse tcp:4000 tcp:4000                  # API
 adb reverse tcp:3000 tcp:3000                  # web
-flutter run -d <serie> --dart-define=API_BASE_URL=http://localhost:4000/api/v1 --dart-define=WEB_BASE_URL=http://localhost:3000
+flutter run -d <serie> --dart-define-from-file=config/dev.json
 ```
 
-Para otro servidor (producción…) se indican al compilar igual:
-`flutter run --dart-define=API_BASE_URL=https://… --dart-define=WEB_BASE_URL=https://…`.
-En la versión publicada son **obligatorias**. HTTP sin cifrar solo se permite en debug y solo hacia
-el PC de desarrollo (`android/app/src/debug/res/xml/network_security_config.xml`).
+**En el emulador** (`10.0.2.2` es el `localhost` del PC visto desde él):
+`flutter run --dart-define-from-file=config/emulator.json`.
+
+Sin archivo, en debug la app usa el servidor local del emulador y funciona sin cuentas. En la
+versión publicada todas las variables son **obligatorias**. HTTP sin cifrar solo se permite en debug
+y solo hacia el PC de desarrollo (`android/app/src/debug/res/xml/network_security_config.xml`). La
+sesión se guarda cifrada (Keystore en Android, Keychain en iOS).
 
 ## Comandos de calidad
 

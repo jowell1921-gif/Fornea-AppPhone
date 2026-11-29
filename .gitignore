@@ -91,3 +91,7 @@ app.*.map.json
 **/ios/Flutter/.last_build_id
 .swiftpm/
 .build/
+
+# Configuración local de desarrollo (servidor y Supabase). Solo se sube la plantilla sin valores.
+/config/*.json
+!/config/dev.example.json

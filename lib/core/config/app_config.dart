@@ -9,6 +9,8 @@ import 'package:flutter/foundation.dart';
 ///
 /// No son secretos (cualquiera puede ver a qué servidor llama una app); las claves privadas
 /// nunca van en la app.
+typedef SupabaseConfig = ({String url, String publishableKey});
+
 abstract final class AppConfig {
   static const String _apiBaseUrl = String.fromEnvironment('API_BASE_URL');
   static const String _webBaseUrl = String.fromEnvironment('WEB_BASE_URL');
@@ -23,6 +25,29 @@ abstract final class AppConfig {
   /// Base de la web. Las imágenes de la carta llegan como rutas relativas a ella (`/image/…`).
   static String get webBaseUrl =>
       _resolve(_webBaseUrl, _localWebBaseUrl, 'WEB_BASE_URL');
+
+  static const String _supabaseUrl = String.fromEnvironment('SUPABASE_URL');
+  static const String _supabaseKey = String.fromEnvironment(
+    'SUPABASE_PUBLISHABLE_KEY',
+  );
+
+  /// Proyecto de Supabase (el mismo que la web) y su clave **publicable** (`sb_publishable_…`).
+  ///
+  /// Es pública por diseño (también va en la web); la clave secreta nunca va en la app. Sin
+  /// ellas, en desarrollo la app funciona sin cuentas (la carta y el carrito no las necesitan)
+  /// y la pantalla de acceso avisa de que no está configurado, como la web. En la versión
+  /// publicada son obligatorias.
+  static SupabaseConfig? get supabase {
+    if (_supabaseUrl.isNotEmpty && _supabaseKey.isNotEmpty) {
+      return (url: _supabaseUrl, publishableKey: _supabaseKey);
+    }
+    if (kReleaseMode) {
+      throw StateError(
+        'Faltan SUPABASE_URL y SUPABASE_PUBLISHABLE_KEY en la compilación.',
+      );
+    }
+    return null;
+  }
 
   static String _resolve(String value, String localDefault, String name) {
     if (value.isNotEmpty) return value;

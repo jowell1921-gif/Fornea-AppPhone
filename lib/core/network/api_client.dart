@@ -2,6 +2,8 @@ import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:fornea/core/config/app_config.dart';
 import 'package:fornea/core/network/api_exception.dart';
+import 'package:fornea/core/network/auth_interceptor.dart';
+import 'package:fornea/features/auth/data/auth_providers.dart';
 
 /// Cliente HTTP compartido. En las pruebas se sustituye con `overrideWithValue`.
 final dioProvider = Provider<Dio>((ref) {
@@ -12,6 +14,9 @@ final dioProvider = Provider<Dio>((ref) {
       receiveTimeout: const Duration(seconds: 20),
       headers: {'Accept': 'application/json'},
     ),
+  );
+  dio.interceptors.add(
+    AuthInterceptor(dio: dio, session: () => ref.read(sessionTokensProvider)),
   );
   ref.onDispose(dio.close);
   return dio;
