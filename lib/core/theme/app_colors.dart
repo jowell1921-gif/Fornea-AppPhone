@@ -20,4 +20,7 @@ abstract final class AppColors {
   static const Color border = Color(0xFFE6D9BD);
   static const Color input = Color(0xFFCBBD9F);
   static const Color error = Color(0xFFB42318);
+
+  /// Estado positivo («Abierto ahora»). No es un color de marca: solo indica estado.
+  static const Color success = Color(0xFF3F9142);
 }

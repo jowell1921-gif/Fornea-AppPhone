@@ -1,4 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:fornea/core/legal/legal_pages.dart';
 import 'package:fornea/core/navigation/app_routes.dart';
 import 'package:fornea/core/theme/app_spacing.dart';
 import 'package:fornea/features/auth/data/auth_repository.dart';
@@ -159,8 +160,17 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                   }),
                   controlAffinity: ListTileControlAffinity.leading,
                   contentPadding: EdgeInsets.zero,
-                  title: const Text(
-                    'He leído y acepto la política de privacidad.',
+                  // El enlace abre la política en la web; el resto de la fila marca la casilla.
+                  title: const Wrap(
+                    crossAxisAlignment: WrapCrossAlignment.center,
+                    children: [
+                      Text('He leído y acepto la '),
+                      LegalLink(
+                        page: LegalPage.privacy,
+                        label: 'política de privacidad',
+                      ),
+                      Text('.'),
+                    ],
                   ),
                   subtitle: _privacyError
                       ? Text(

@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:fornea/core/formatting/money.dart';
+import 'package:fornea/core/legal/legal_pages.dart';
 import 'package:fornea/core/navigation/app_routes.dart';
 import 'package:fornea/core/network/api_exception.dart';
 import 'package:fornea/core/network/error_messages.dart';
@@ -309,10 +310,20 @@ class _ConfirmBarState extends ConsumerState<_ConfirmBar> {
                 ),
               ),
               const SizedBox(height: AppSpacing.xs),
-              Text(
-                'Al confirmar aceptas las condiciones de compra.',
-                textAlign: TextAlign.center,
+              DefaultTextStyle.merge(
                 style: Theme.of(context).textTheme.bodySmall,
+                child: const Wrap(
+                  alignment: WrapAlignment.center,
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  children: [
+                    Text('Al confirmar aceptas las '),
+                    LegalLink(
+                      page: LegalPage.purchaseTerms,
+                      label: 'condiciones de compra',
+                    ),
+                    Text('.'),
+                  ],
+                ),
               ),
             ],
           ),

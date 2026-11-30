@@ -1,3 +1,6 @@
+import 'dart:convert';
+import 'dart:typed_data';
+
 import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:fornea/core/config/app_config.dart';
@@ -87,6 +90,27 @@ class ApiClient {
   Future<Object?> put(String path, {Object? body}) =>
       _send(() => _dio.put<Object?>(path, data: body));
 
+  /// `GET` de un archivo (por ejemplo, el PDF de un ticket): devuelve sus bytes.
+  Future<Uint8List> getBytes(String path) async {
+    try {
+      final response = await _dio.get<List<int>>(
+        path,
+        options: Options(
+          responseType: ResponseType.bytes,
+          headers: {'Accept': 'application/pdf'},
+        ),
+      );
+      return switch (response.data) {
+        final List<int> bytes when bytes.isNotEmpty => Uint8List.fromList(
+          bytes,
+        ),
+        _ => throw const UnexpectedResponseException('Archivo vacío'),
+      };
+    } on DioException catch (error) {
+      throw _translate(error);
+    }
+  }
+
   /// `DELETE`. La API responde `204` sin cuerpo, así que no devuelve nada.
   Future<void> delete(String path) async {
     try {
@@ -112,7 +136,7 @@ class ApiClient {
     final response = error.response;
     if (response == null) return const NetworkException();
 
-    return switch (response.data) {
+    return switch (_errorBody(response.data)) {
       {
         'error': {'code': final String code} && final Map<String, Object?> body,
       } =>
@@ -130,5 +154,15 @@ class ApiClient {
         code: 'UNKNOWN',
       ),
     };
+  }
+
+  /// En las descargas de archivos el error llega como bytes: se interpreta como JSON.
+  static Object? _errorBody(Object? data) {
+    if (data is! List<int>) return data;
+    try {
+      return jsonDecode(utf8.decode(data));
+    } on FormatException {
+      return null;
+    }
   }
 }

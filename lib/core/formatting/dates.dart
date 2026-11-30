@@ -55,6 +55,12 @@ String formatMonthYear(DateTime date) {
   return '${_months[local.month - 1]} de ${local.year}';
 }
 
+/// Fecha larga en español, como la web: `1 de diciembre de 2026`.
+String formatLongDate(DateTime date) {
+  final local = date.toLocal();
+  return '${local.day} de ${_months[local.month - 1]} de ${local.year}';
+}
+
 /// Nombre del día ISO de la API: `1` → `lunes`.
 String weekdayName(int isoDay) => _weekdays[(isoDay - 1) % 7];
 

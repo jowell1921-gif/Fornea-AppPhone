@@ -1,9 +1,12 @@
+import 'dart:typed_data';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:fornea/core/network/api_client.dart';
 import 'package:fornea/core/network/api_exception.dart';
 import 'package:fornea/core/network/json_parsing.dart';
 import 'package:fornea/features/checkout/domain/order_request.dart';
 import 'package:fornea/features/orders/domain/order_detail.dart';
+import 'package:fornea/features/orders/domain/order_documents.dart';
 import 'package:fornea/features/orders/domain/order_summary.dart';
 
 final ordersRepositoryProvider = Provider<OrdersRepository>(
@@ -78,6 +81,18 @@ class OrdersRepository {
       _ => throw const UnexpectedResponseException('Pago no válido'),
     };
   }
+
+  Future<OrderDocuments> fetchDocuments(String id) async =>
+      OrderDocuments.fromJson(await _api.get('${_path(id)}/documents'));
+
+  /// El PDF del ticket o de la factura. Solo del propio pedido y si ya está cobrado; si no,
+  /// `409 DOCUMENT_NOT_AVAILABLE`.
+  Future<Uint8List> downloadDocument(String id, DocumentType type) =>
+      _api.getBytes('${_path(id)}/documents/${type.path}');
+
+  /// Emite la factura con los datos fiscales del cliente.
+  Future<void> requestInvoice(String id, InvoiceData data) =>
+      _api.post('${_path(id)}/invoice', body: data.toJson());
 
   static String _path(String id) => '/orders/${Uri.encodeComponent(id)}';
 }

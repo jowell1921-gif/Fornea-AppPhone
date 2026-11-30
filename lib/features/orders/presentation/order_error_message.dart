@@ -33,6 +33,9 @@ String orderErrorMessage(Object error) => switch (error) {
     'PAYMENT_PROVIDER_ERROR' =>
       'No hemos podido conectar con la pasarela de pago. Inténtalo de nuevo en unos '
           'minutos.',
+    'DOCUMENT_NOT_AVAILABLE' => 'Todavía no puedes descargar este documento: el pedido aún no está cobrado.',
+    'CUSTOMER_DATA_REQUIRED' =>
+      'Faltan tus datos fiscales para emitir la factura.',
     'CANNOT_CANCEL' =>
       'El local ya ha empezado a preparar tu pedido: llámanos para cancelarlo.',
     'RATE_LIMITED' =>

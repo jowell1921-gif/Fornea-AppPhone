@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:fornea/core/legal/legal_pages.dart';
 import 'package:fornea/core/navigation/app_routes.dart';
 import 'package:fornea/core/network/error_messages.dart';
 import 'package:fornea/core/theme/app_spacing.dart';
@@ -336,6 +337,15 @@ class _MoreSection extends StatelessWidget {
             onTap: () => context.push(AppRoutes.store),
           ),
           const Divider(height: 1),
+          for (final page in LegalPage.values) ...[
+            ListTile(
+              leading: const Icon(Icons.gavel_outlined),
+              title: Text(page.title),
+              trailing: const Icon(Icons.open_in_new),
+              onTap: () => openLegalPage(context, page),
+            ),
+            const Divider(height: 1),
+          ],
           // Las licencias OFL de las tipografías deben quedar accesibles desde la app.
           ListTile(
             leading: const Icon(Icons.description_outlined),

@@ -122,7 +122,7 @@ class _StatusBadge extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final color = open ? const Color(0xFF3F9142) : AppColors.gold;
+    final color = open ? AppColors.success : AppColors.gold;
     return Semantics(
       label: open ? 'Abierto ahora' : 'Cerrado ahora',
       child: ExcludeSemantics(

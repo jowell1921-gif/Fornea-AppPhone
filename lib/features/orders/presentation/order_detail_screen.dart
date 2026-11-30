@@ -18,6 +18,7 @@ import 'package:fornea/features/orders/domain/order_summary.dart';
 import 'package:fornea/features/orders/presentation/order_error_message.dart';
 import 'package:fornea/features/orders/presentation/order_providers.dart';
 import 'package:fornea/features/orders/presentation/widgets/demo_payment_dialog.dart';
+import 'package:fornea/features/orders/presentation/widgets/documents_section.dart';
 import 'package:fornea/features/profile/presentation/account_providers.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -212,6 +213,8 @@ class _OrderDetailScreenState extends ConsumerState<OrderDetailScreen> {
                       ),
                     _Items(order: value),
                     _Details(order: value),
+                    if (value.isSettled)
+                      DocumentsSection(orderId: widget.orderId),
                     if (value.canCancel)
                       _CancelCard(cancelling: _cancelling, onCancel: _cancel),
                     Wrap(

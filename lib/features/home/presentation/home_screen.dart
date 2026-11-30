@@ -4,9 +4,12 @@ import 'package:fornea/core/theme/app_spacing.dart';
 import 'package:fornea/features/home/presentation/widgets/club_teaser.dart';
 import 'package:fornea/features/home/presentation/widgets/favourites_section.dart';
 import 'package:fornea/features/home/presentation/widgets/home_hero.dart';
+import 'package:fornea/features/home/presentation/widgets/home_status_cards.dart';
+import 'package:fornea/features/home/presentation/widgets/promotions_section.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// Inicio: cabecera de marca, favoritos reales del backend y FORNEA CLUB.
+/// Inicio: cabecera de marca, pedido en curso, estado del local, promociones, favoritos y
+/// FORNEA CLUB. Todo con datos reales del backend.
 class HomeScreen extends StatelessWidget {
   const HomeScreen({super.key});
 
@@ -43,6 +46,28 @@ class _HomeContent extends StatelessWidget {
       padding: EdgeInsets.zero,
       children: const [
         HomeHero(),
+        // Pedido en curso (si lo hay) y estado del local, lo primero tras la cabecera.
+        Padding(
+          padding: EdgeInsets.fromLTRB(
+            AppSpacing.md,
+            AppSpacing.md,
+            AppSpacing.md,
+            0,
+          ),
+          child: Column(
+            spacing: AppSpacing.sm,
+            children: [ActiveOrderCard(), StoreStatusCard()],
+          ),
+        ),
+        Padding(
+          padding: EdgeInsets.fromLTRB(
+            AppSpacing.md,
+            AppSpacing.xl,
+            AppSpacing.md,
+            0,
+          ),
+          child: PromotionsSection(),
+        ),
         Padding(
           padding: EdgeInsets.fromLTRB(
             AppSpacing.md,

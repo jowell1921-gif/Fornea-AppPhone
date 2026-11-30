@@ -83,6 +83,17 @@ class OrderDetail {
       status == OrderStatus.pendingPayment &&
       payment?.method == PaymentMethod.online;
 
+  /// Cobrado (online o en efectivo, aunque luego se devolviera): ya tiene ticket y se puede
+  /// pedir factura. Mismo criterio que el servidor.
+  bool get isSettled => payments.any(
+    (payment) => const {
+      'PAID',
+      'CASH_COLLECTED',
+      'PARTIALLY_REFUNDED',
+      'REFUNDED',
+    }.contains(payment.status),
+  );
+
   /// El cliente puede cancelarlo mientras el local no lo haya aceptado (regla del servidor).
   bool get canCancel =>
       status == OrderStatus.received || status == OrderStatus.pendingPayment;
