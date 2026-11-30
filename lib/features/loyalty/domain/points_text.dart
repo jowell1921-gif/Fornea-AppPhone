@@ -1,6 +1,9 @@
 /// Textos de puntos en español. Solo dan formato a lo que dice el servidor; no calculan nada.
 library;
 
+import 'package:fornea/core/formatting/money.dart';
+import 'package:fornea/features/loyalty/domain/loyalty_program.dart';
+
 /// `1 punto`, `250 puntos`.
 String pointsText(int points) =>
     '$points ${points.abs() == 1 ? 'punto' : 'puntos'}';
@@ -20,3 +23,13 @@ String pointsRuleText(String? pointsPerEuro) {
   final unit = value == '1' ? 'punto' : 'puntos';
   return '${value.replaceFirst('.', ',')} $unit por cada euro';
 }
+
+/// Qué da una recompensa, en palabras del cliente (como la web): `Producto gratis: Agua
+/// mineral`, `Descuento de 5,00 €`. `null` si es de un tipo que la app aún no conoce.
+String? benefitText(RewardBenefit? benefit) => switch (benefit) {
+  RewardBenefit(type: BenefitType.freeProduct, :final productName?) =>
+    'Producto gratis: $productName',
+  RewardBenefit(type: BenefitType.discount, :final amount?) =>
+    'Descuento de ${formatEuro(amount)}',
+  _ => null,
+};

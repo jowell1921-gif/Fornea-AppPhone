@@ -3,6 +3,7 @@ import 'package:fornea/core/network/api_client.dart';
 import 'package:fornea/core/network/json_parsing.dart';
 import 'package:fornea/features/loyalty/domain/loyalty_account.dart';
 import 'package:fornea/features/loyalty/domain/loyalty_program.dart';
+import 'package:fornea/features/loyalty/domain/redemption.dart';
 
 final loyaltyRepositoryProvider = Provider<LoyaltyRepository>(
   (ref) => LoyaltyRepository(ref.watch(apiClientProvider)),
@@ -31,5 +32,29 @@ class LoyaltyRepository {
       pageSize: limit,
     );
     return parseList(page.data, LoyaltyTransaction.fromJson);
+  }
+
+  /// Canjea una recompensa por puntos. [idempotencyKey] identifica este intento: si se
+  /// reintenta con la misma clave tras un fallo de red, el servidor no descuenta dos veces.
+  Future<Redemption> redeem({
+    required String rewardId,
+    required String idempotencyKey,
+  }) async => Redemption.fromJson(
+    await _api.post(
+      '/loyalty/redemptions',
+      body: {'rewardId': rewardId},
+      headers: {'Idempotency-Key': idempotencyKey},
+    ),
+  );
+
+  /// «Mis recompensas»: las canjeadas que aún se pueden usar.
+  Future<List<Redemption>> fetchAvailableRedemptions() async {
+    final page = await _api.getPage(
+      '/loyalty/redemptions',
+      page: 1,
+      pageSize: 50,
+      filters: {'status': 'AVAILABLE'},
+    );
+    return parseList(page.data, Redemption.fromJson);
   }
 }

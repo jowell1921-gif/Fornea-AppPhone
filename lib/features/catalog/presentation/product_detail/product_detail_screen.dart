@@ -147,19 +147,14 @@ class _ProductDetailState extends ConsumerState<_ProductDetail> {
     final added = await ref
         .read(cartProvider.notifier)
         .add(
-          CartLine(
-            item: QuoteItem(
+          CartLine.forProduct(
+            product,
+            QuoteItem(
               productId: product.id,
               optionIds: _selection.optionIds,
               quantity: _quantity,
               notes: _notes.text,
             ),
-            name: product.name,
-            imageUrl: product.image?.url,
-            imageAlt: product.image?.alt ?? product.name,
-            optionSummary: [
-              for (final option in _selection.chosenIn(product)) option.name,
-            ].join(', '),
           ),
         );
     if (!mounted) return;

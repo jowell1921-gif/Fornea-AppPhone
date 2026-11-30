@@ -13,6 +13,7 @@ import 'package:fornea/features/profile/presentation/me_controller.dart';
 import 'package:fornea/features/profile/presentation/widgets/account_header.dart';
 import 'package:fornea/features/profile/presentation/widgets/points_card.dart';
 import 'package:fornea/features/profile/presentation/widgets/profile_form.dart';
+import 'package:fornea/features/profile/presentation/widgets/rewards_cards.dart';
 import 'package:fornea/features/profile/presentation/widgets/sign_in_required.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -58,6 +59,7 @@ class ProfileScreen extends ConsumerWidget {
       ..invalidate(meProvider)
       ..invalidate(loyaltyAccountProvider)
       ..invalidate(recentTransactionsProvider)
+      ..invalidate(availableRedemptionsProvider)
       ..invalidate(myOrdersProvider);
     // Se espera a que lleguen para que el indicador no desaparezca antes de tiempo. Los
     // errores ya los muestra cada sección.
@@ -260,6 +262,10 @@ class _Activity extends ConsumerWidget {
             transactions: transactions.value ?? const [],
             onOpenClub: () => context.push(AppRoutes.club),
           ),
+          const SizedBox(height: AppSpacing.md),
+          RedeemRewardsCard(balance: account.balance),
+          const SizedBox(height: AppSpacing.md),
+          const MyRewardsCard(),
           const SizedBox(height: AppSpacing.lg),
           SectionHeading(
             title: 'Mis pedidos',

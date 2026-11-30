@@ -46,11 +46,12 @@ class ApiClient {
     String path, {
     required int page,
     required int pageSize,
+    Map<String, Object?> filters = const {},
   }) async {
     try {
       final response = await _dio.get<Object?>(
         path,
-        queryParameters: {'page': page, 'pageSize': pageSize},
+        queryParameters: {...filters, 'page': page, 'pageSize': pageSize},
       );
       return switch (response.data) {
         {'data': final Object? data, 'meta': {'total': final int total}} => (
@@ -65,12 +66,26 @@ class ApiClient {
   }
 
   /// `POST` con un cuerpo JSON; devuelve el contenido de `data` igual que [get].
-  Future<Object?> post(String path, {Object? body}) =>
-      _send(() => _dio.post<Object?>(path, data: body));
+  /// [headers] sirve, por ejemplo, para la `Idempotency-Key`.
+  Future<Object?> post(
+    String path, {
+    Object? body,
+    Map<String, String> headers = const {},
+  }) => _send(
+    () => _dio.post<Object?>(
+      path,
+      data: body,
+      options: Options(headers: headers),
+    ),
+  );
 
   /// `PATCH` con un cuerpo JSON; devuelve el contenido de `data` igual que [get].
   Future<Object?> patch(String path, {Object? body}) =>
       _send(() => _dio.patch<Object?>(path, data: body));
+
+  /// `PUT` con un cuerpo JSON (sustituye el recurso); devuelve `data` igual que [get].
+  Future<Object?> put(String path, {Object? body}) =>
+      _send(() => _dio.put<Object?>(path, data: body));
 
   Future<Object?> _send(Future<Response<Object?>> Function() request) async {
     try {

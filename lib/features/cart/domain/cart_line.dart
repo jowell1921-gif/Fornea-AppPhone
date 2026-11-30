@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:fornea/core/network/api_exception.dart';
 import 'package:fornea/core/network/json_parsing.dart';
+import 'package:fornea/features/catalog/domain/product.dart';
 import 'package:fornea/features/checkout/domain/quote.dart';
 
 /// Línea del carrito: qué quiere el cliente (producto, opciones, nota, cantidad) y unos datos
@@ -15,6 +16,20 @@ class CartLine {
     required this.imageAlt,
     required this.optionSummary,
   });
+
+  /// La línea de [item] con los datos de [product] para mostrarla. Las opciones se resumen en
+  /// el orden de la carta (grupo a grupo), como en la web.
+  factory CartLine.forProduct(Product product, QuoteItem item) => CartLine(
+    item: item,
+    name: product.name,
+    imageUrl: product.image?.url,
+    imageAlt: product.image?.alt ?? product.name,
+    optionSummary: [
+      for (final group in product.optionGroups)
+        for (final option in group.options)
+          if (item.optionIds.contains(option.id)) option.name,
+    ].join(', '),
+  );
 
   factory CartLine.fromJson(Object? json) => switch (json) {
     {

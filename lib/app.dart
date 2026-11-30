@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:fornea/core/navigation/app_router.dart';
 import 'package:fornea/core/theme/app_theme.dart';
+import 'package:fornea/features/cart/presentation/cart_sync.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Widget raíz de la aplicación: aplica el tema de FORNEA y conecta la navegación.
@@ -11,6 +12,9 @@ class ForneaApp extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    // Mantiene el carrito del móvil igual que el de la cuenta mientras la app está abierta.
+    ref.watch(cartSyncProvider);
+
     return MaterialApp.router(
       title: 'FORNEA',
       theme: AppTheme.light(),

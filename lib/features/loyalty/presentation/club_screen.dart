@@ -1,6 +1,5 @@
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:fornea/core/formatting/money.dart';
 import 'package:fornea/core/motion/scroll_reveal.dart';
 import 'package:fornea/core/network/error_messages.dart';
 import 'package:fornea/core/theme/app_colors.dart';
@@ -212,14 +211,6 @@ class _RewardCard extends StatelessWidget {
 
   final Reward reward;
 
-  String? get _benefit => switch (reward.benefit) {
-    RewardBenefit(type: BenefitType.freeProduct, :final productName?) =>
-      'Producto gratis: $productName',
-    RewardBenefit(type: BenefitType.discount, :final amount?) =>
-      'Descuento de ${formatEuro(amount)}',
-    _ => null,
-  };
-
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
@@ -227,7 +218,7 @@ class _RewardCard extends StatelessWidget {
       color: theme.colorScheme.onSurfaceVariant,
     );
     final description = reward.description;
-    final benefit = _benefit;
+    final benefit = benefitText(reward.benefit);
 
     return Card(
       child: Padding(
