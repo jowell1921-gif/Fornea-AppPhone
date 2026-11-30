@@ -1,0 +1,13 @@
+# Icono de la app: el horno del logotipo de la web sobre crema (aprobado en la Fase 9).
+# Regenerar tras cambiar las imágenes de assets/branding/:
+#   dart run flutter_launcher_icons
+flutter_launcher_icons:
+  image_path: assets/branding/icon.png
+  android: true
+  ios: true
+  # iOS no admite transparencia en el icono.
+  remove_alpha_ios: true
+  # Icono adaptativo de Android 8+: el sistema recorta la forma (círculo, gota…) a su gusto.
+  adaptive_icon_background: "#FFFFFF"
+  adaptive_icon_foreground: assets/branding/icon_foreground.png
+  min_sdk_android: 21

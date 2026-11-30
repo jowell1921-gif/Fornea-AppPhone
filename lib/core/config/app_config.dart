@@ -39,7 +39,10 @@ abstract final class AppConfig {
   /// publicada son obligatorias.
   static SupabaseConfig? get supabase {
     if (_supabaseUrl.isNotEmpty && _supabaseKey.isNotEmpty) {
-      return (url: _supabaseUrl, publishableKey: _supabaseKey);
+      return (
+        url: _requireHttpsInRelease(_supabaseUrl, 'SUPABASE_URL'),
+        publishableKey: _supabaseKey,
+      );
     }
     if (kReleaseMode) {
       throw StateError(
@@ -50,10 +53,26 @@ abstract final class AppConfig {
   }
 
   static String _resolve(String value, String localDefault, String name) {
-    if (value.isNotEmpty) return value;
+    if (value.isNotEmpty) return _requireHttpsInRelease(value, name);
     if (kReleaseMode) {
       throw StateError('Falta --dart-define=$name en la compilación.');
     }
     return localDefault;
   }
+
+  /// La versión publicada solo habla con servidores HTTPS: si por error se compila con la
+  /// configuración de desarrollo (`http://localhost…`), la app no arranca en vez de enviar datos
+  /// sin cifrar.
+  static String _requireHttpsInRelease(String url, String name) {
+    if (kReleaseMode && !isHttpsUrl(url)) {
+      throw StateError('$name debe usar https en la versión publicada.');
+    }
+    return url;
+  }
+}
+
+/// ¿Es una dirección `https://` con servidor? (Se comprueba también en las pruebas.)
+bool isHttpsUrl(String url) {
+  final uri = Uri.tryParse(url);
+  return uri != null && uri.scheme == 'https' && uri.host.isNotEmpty;
 }

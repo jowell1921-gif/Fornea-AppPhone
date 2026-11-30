@@ -33,6 +33,11 @@ android {
             // TODO: Add your own signing config for the release build.
             // Signing with the debug keys for now, so `flutter run --release` works.
             signingConfig = signingConfigs.getByName("debug")
+            // R8: elimina el código y los recursos de Android que no se usan y ofusca los nombres.
+            // Flutter ya lo activa por defecto en release; se deja explícito para que no dependa
+            // de ese valor por defecto. Las reglas de Flutter y de los plugins se añaden solas.
+            isMinifyEnabled = true
+            isShrinkResources = true
         }
     }
 }

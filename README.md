@@ -102,6 +102,40 @@ pago online.
 flutter test integration_test/cash_order_test.dart -d <serie> --dart-define-from-file=config/e2e.json
 ```
 
+## Versión de producción
+
+Requiere `config/prod.json` (ignorado por Git; misma forma que `config/dev.example.json`, con
+la API `https://api.forneapizzeria.es/api/v1` y la web `https://forneapizzeria.es`). En release la
+app exige https y se niega a arrancar con direcciones `http://`.
+
+```powershell
+# Desde la carpeta del proyecto. APK para probar en un móvil (≈ 21 MB):
+flutter build apk --release --target-platform android-arm64 --obfuscate --split-debug-info=build/symbols --dart-define-from-file=config/prod.json
+```
+
+- `--obfuscate` cambia los nombres internos del código Dart; `--split-debug-info` guarda aparte
+  (en `build/symbols`) lo necesario para leer los errores. **Conserva esa carpeta de cada versión
+  publicada**: sin ella no se pueden traducir los informes de fallos (`flutter symbolize`).
+- R8 (en `android/app/build.gradle.kts`) reduce y ofusca la parte Android.
+- Si el build falla con «package dev.flutter.plugins.integration_test does not exist» (pasa tras
+  ejecutar la prueba de extremo a extremo): `flutter clean` y volver a compilar.
+- Medir el rendimiento en el móvil: `flutter run --profile -d <serie> --dart-define-from-file=config/dev.json`
+  y abrir DevTools (enlace que muestra la consola) → Performance. El modo profile solo permite
+  HTTP sin cifrar hacia el PC (`localhost`), para poder medir contra el backend local.
+
+### Icono y pantalla de arranque
+
+Se generan desde `assets/branding/` (no se incluyen en la app) con
+`flutter_launcher_icons.yaml` y `flutter_native_splash.yaml`. Si cambia el logotipo de la web:
+
+```powershell
+node tool/make_branding.cjs "<ruta de Pizzeria FORNO>\frontend" "<ruta de Pizzeria FORNO>\frontend\public\image\logo-fornea.webp" assets/branding
+dart run flutter_launcher_icons
+dart run flutter_native_splash:create
+```
+
+Después, desinstala la app del móvil antes de instalarla (el escritorio guarda el icono antiguo).
+
 ## Estructura
 
 ```

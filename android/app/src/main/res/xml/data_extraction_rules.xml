@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Android 12+: no se copia nada de la app ni a la nube ni al pasar a otro móvil. La sesión va
+     cifrada con una clave del Keystore de ESTE dispositivo, que no viaja en la copia: restaurarla en
+     otro móvil no serviría y podría dejar la app con datos ilegibles. Tras cambiar de móvil, basta
+     con volver a iniciar sesión (los pedidos, puntos, direcciones y carrito están en la cuenta). -->
+<data-extraction-rules>
+    <cloud-backup>
+        <exclude domain="root" />
+        <exclude domain="file" />
+        <exclude domain="database" />
+        <exclude domain="sharedpref" />
+        <exclude domain="external" />
+    </cloud-backup>
+    <device-transfer>
+        <exclude domain="root" />
+        <exclude domain="file" />
+        <exclude domain="database" />
+        <exclude domain="sharedpref" />
+        <exclude domain="external" />
+    </device-transfer>
+</data-extraction-rules>

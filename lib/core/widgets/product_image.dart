@@ -16,18 +16,27 @@ class ProductImage extends StatelessWidget {
   Widget build(BuildContext context) {
     final url = this.url;
     if (url == null) return const _Placeholder();
+    final pixelRatio = MediaQuery.devicePixelRatioOf(context);
 
-    return Image.network(
-      url,
-      fit: BoxFit.contain,
-      semanticLabel: alt,
-      errorBuilder: (_, _, _) => const _Placeholder(),
-      // Mientras descarga, el hueco queda vacío con el fondo de la tarjeta en vez de un spinner
-      // por cada imagen de la lista.
-      frameBuilder: (_, child, frame, wasSynchronouslyLoaded) =>
-          wasSynchronouslyLoaded || frame != null
-          ? child
-          : const SizedBox.expand(),
+    // Se decodifica al ancho en el que se muestra (no al de la foto original): en la lista, una
+    // foto grande ocupa así una fracción de la memoria. Si el ancho no está acotado, se usa el
+    // tamaño original.
+    return LayoutBuilder(
+      builder: (context, constraints) => Image.network(
+        url,
+        fit: BoxFit.contain,
+        semanticLabel: alt,
+        cacheWidth: constraints.hasBoundedWidth && constraints.maxWidth > 0
+            ? (constraints.maxWidth * pixelRatio).ceil()
+            : null,
+        errorBuilder: (_, _, _) => const _Placeholder(),
+        // Mientras descarga, el hueco queda vacío con el fondo de la tarjeta en vez de un
+        // spinner por cada imagen de la lista.
+        frameBuilder: (_, child, frame, wasSynchronouslyLoaded) =>
+            wasSynchronouslyLoaded || frame != null
+            ? child
+            : const SizedBox.expand(),
+      ),
     );
   }
 }

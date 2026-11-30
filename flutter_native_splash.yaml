@@ -1,0 +1,15 @@
+# Pantalla de arranque nativa (lo primero que se ve, mientras Flutter se inicia): fondo crema y el
+# logotipo de FORNEA. Regenerar tras cambiar las imágenes de assets/branding/:
+#   dart run flutter_native_splash:create
+flutter_native_splash:
+  color: "#FFFFFF"
+  image: assets/branding/splash.png
+  # Android 12+ muestra siempre el icono dentro de un círculo: allí va solo el horno.
+  android_12:
+    color: "#FFFFFF"
+    image: assets/branding/splash_android12.png
+    icon_background_color: "#FFFFFF"
+  android: true
+  ios: true
+  # La app no tiene modo de pantalla completa al arrancar.
+  fullscreen: false
