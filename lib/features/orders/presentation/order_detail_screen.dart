@@ -11,6 +11,7 @@ import 'package:fornea/core/theme/app_spacing.dart';
 import 'package:fornea/core/widgets/error_view.dart';
 import 'package:fornea/core/widgets/loading_view.dart';
 import 'package:fornea/features/auth/presentation/widgets/auth_form_parts.dart';
+import 'package:fornea/features/loyalty/presentation/loyalty_history_providers.dart';
 import 'package:fornea/features/orders/data/orders_repository.dart';
 import 'package:fornea/features/orders/domain/order_detail.dart';
 import 'package:fornea/features/orders/domain/order_summary.dart';
@@ -83,7 +84,9 @@ class _OrderDetailScreenState extends ConsumerState<OrderDetailScreen> {
 
   void _reload() {
     ref.invalidate(orderDetailProvider(widget.orderId));
-    ref.invalidate(myOrdersProvider);
+    ref
+      ..invalidate(myOrdersProvider)
+      ..invalidate(ordersHistoryProvider);
   }
 
   void _reloadIfActive() {
@@ -166,6 +169,7 @@ class _OrderDetailScreenState extends ConsumerState<OrderDetailScreen> {
       // Se devuelven los puntos de la recompensa usada.
       ref
         ..invalidate(availableRedemptionsProvider)
+        ..invalidate(redemptionsHistoryProvider)
         ..invalidate(loyaltyAccountProvider);
     } on ApiException catch (error) {
       if (mounted) setState(() => _error = orderErrorMessage(error));

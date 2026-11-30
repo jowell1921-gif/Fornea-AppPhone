@@ -272,6 +272,7 @@ class _Activity extends ConsumerWidget {
             account: account,
             transactions: transactions.value ?? const [],
             onOpenClub: () => context.push(AppRoutes.club),
+            onOpenHistory: () => context.push(AppRoutes.pointsHistory),
           ),
           const SizedBox(height: AppSpacing.md),
           RedeemRewardsCard(balance: account.balance),

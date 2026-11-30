@@ -57,4 +57,36 @@ class LoyaltyRepository {
     );
     return parseList(page.data, Redemption.fromJson);
   }
+
+  /// Una página de todos los movimientos de puntos, del más reciente al más antiguo.
+  Future<({List<LoyaltyTransaction> items, int total})> fetchTransactionsPage(
+    int page, {
+    required int pageSize,
+  }) async {
+    final result = await _api.getPage(
+      '/loyalty/transactions',
+      page: page,
+      pageSize: pageSize,
+    );
+    return (
+      items: parseList(result.data, LoyaltyTransaction.fromJson),
+      total: result.total,
+    );
+  }
+
+  /// Una página de todas las recompensas canjeadas (disponibles, usadas, caducadas…).
+  Future<({List<Redemption> items, int total})> fetchRedemptionsPage(
+    int page, {
+    required int pageSize,
+  }) async {
+    final result = await _api.getPage(
+      '/loyalty/redemptions',
+      page: page,
+      pageSize: pageSize,
+    );
+    return (
+      items: parseList(result.data, Redemption.fromJson),
+      total: result.total,
+    );
+  }
 }

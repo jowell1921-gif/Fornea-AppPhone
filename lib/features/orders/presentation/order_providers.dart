@@ -1,11 +1,27 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:fornea/core/network/idempotency_key.dart';
+import 'package:fornea/core/network/paged_list.dart';
 import 'package:fornea/features/cart/presentation/cart_controller.dart';
 import 'package:fornea/features/checkout/domain/order_request.dart';
+import 'package:fornea/features/loyalty/presentation/loyalty_history_providers.dart';
 import 'package:fornea/features/loyalty/presentation/loyalty_providers.dart';
 import 'package:fornea/features/orders/data/orders_repository.dart';
 import 'package:fornea/features/orders/domain/order_detail.dart';
+import 'package:fornea/features/orders/domain/order_summary.dart';
 import 'package:fornea/features/profile/presentation/account_providers.dart';
+
+/// Historial completo de pedidos («Pedidos»), página a página.
+final ordersHistoryProvider =
+    AsyncNotifierProvider<OrdersHistory, PagedList<OrderSummary>>(
+      OrdersHistory.new,
+    );
+
+class OrdersHistory extends PagedListController<OrderSummary> {
+  @override
+  Future<({List<OrderSummary> items, int total})> fetchPage(int page) => ref
+      .read(ordersRepositoryProvider)
+      .fetchOrdersPage(page, pageSize: PagedListController.pageSize);
+}
 
 /// Un pedido del cliente. Se descarta al cerrar su pantalla.
 final orderDetailProvider = FutureProvider.autoDispose
@@ -44,9 +60,12 @@ class PlaceOrder {
     await _ref.read(cartProvider.notifier).clear();
     _ref
       ..invalidate(myOrdersProvider)
+      ..invalidate(ordersHistoryProvider)
       ..invalidate(availableRedemptionsProvider)
       ..invalidate(loyaltyAccountProvider)
-      ..invalidate(loyaltyProgramProvider);
+      ..invalidate(loyaltyProgramProvider)
+      ..invalidate(pointsHistoryProvider)
+      ..invalidate(redemptionsHistoryProvider);
     return order;
   }
 }

@@ -1,8 +1,8 @@
-import 'package:fornea/core/formatting/dates.dart';
 import 'package:fornea/core/theme/app_colors.dart';
 import 'package:fornea/core/theme/app_spacing.dart';
 import 'package:fornea/features/loyalty/domain/loyalty_account.dart';
 import 'package:fornea/features/loyalty/domain/points_text.dart';
+import 'package:fornea/features/loyalty/presentation/widgets/loyalty_tiles.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// «Mis puntos FORNEA CLUB»: saldo, progreso hacia la siguiente recompensa y últimos
@@ -12,12 +12,16 @@ class PointsCard extends StatelessWidget {
     required this.account,
     required this.transactions,
     required this.onOpenClub,
+    required this.onOpenHistory,
     super.key,
   });
 
   final LoyaltyAccount account;
   final List<LoyaltyTransaction> transactions;
   final VoidCallback onOpenClub;
+
+  /// Abre todos los movimientos.
+  final VoidCallback onOpenHistory;
 
   @override
   Widget build(BuildContext context) {
@@ -86,9 +90,14 @@ class PointsCard extends StatelessWidget {
                 ),
               ),
               for (final movement in transactions)
-                _Movement(movement: movement),
+                PointsMovementTile(movement: movement),
             ],
             const SizedBox(height: AppSpacing.sm),
+            if (transactions.isNotEmpty)
+              TextButton(
+                onPressed: onOpenHistory,
+                child: const Text('Ver todos los movimientos'),
+              ),
             OutlinedButton.icon(
               onPressed: onOpenClub,
               icon: const Icon(Icons.card_giftcard),
@@ -96,51 +105,6 @@ class PointsCard extends StatelessWidget {
             ),
           ],
         ),
-      ),
-    );
-  }
-}
-
-class _Movement extends StatelessWidget {
-  const _Movement({required this.movement});
-
-  final LoyaltyTransaction movement;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final order = movement.orderNumber;
-    final points = movement.points;
-
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: AppSpacing.xs),
-      child: Row(
-        children: [
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(movement.type.label),
-                Text(
-                  [
-                    formatShortDate(movement.createdAt),
-                    if (order != null) 'Pedido nº $order',
-                  ].join(' · '),
-                  style: theme.textTheme.bodySmall?.copyWith(
-                    color: theme.colorScheme.onSurfaceVariant,
-                  ),
-                ),
-              ],
-            ),
-          ),
-          Text(
-            points > 0 ? '+$points' : '$points',
-            style: theme.textTheme.titleMedium?.copyWith(
-              fontWeight: FontWeight.w700,
-              color: points > 0 ? AppColors.tomatoDeep : null,
-            ),
-          ),
-        ],
       ),
     );
   }

@@ -37,5 +37,6 @@ final availableRedemptionsProvider = FutureProvider<List<Redemption>>((
 final myOrdersProvider =
     FutureProvider<({List<OrderSummary> orders, int total})?>((ref) async {
       if (ref.watch(currentUserIdProvider) == null) return null;
-      return ref.watch(ordersRepositoryProvider).fetchMyOrders();
+      // El Perfil solo muestra los 3 últimos; el historial completo está en «Pedidos».
+      return ref.watch(ordersRepositoryProvider).fetchMyOrders(limit: 3);
     });

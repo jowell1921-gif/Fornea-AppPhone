@@ -30,6 +30,22 @@ class OrdersRepository {
     );
   }
 
+  /// Una página del historial de pedidos, del más reciente al más antiguo.
+  Future<({List<OrderSummary> items, int total})> fetchOrdersPage(
+    int page, {
+    required int pageSize,
+  }) async {
+    final result = await _api.getPage(
+      '/orders/me',
+      page: page,
+      pageSize: pageSize,
+    );
+    return (
+      items: parseList(result.data, OrderSummary.fromJson),
+      total: result.total,
+    );
+  }
+
   /// Crea el pedido. [idempotencyKey] identifica este intento: si se repite con la misma clave y
   /// el mismo contenido (doble toque, reintento sin red), el servidor devuelve el pedido ya creado
   /// en vez de crear otro.

@@ -4,6 +4,7 @@ import 'package:fornea/core/network/idempotency_key.dart';
 import 'package:fornea/features/loyalty/data/loyalty_repository.dart';
 import 'package:fornea/features/loyalty/domain/loyalty_program.dart';
 import 'package:fornea/features/loyalty/domain/redemption.dart';
+import 'package:fornea/features/loyalty/presentation/loyalty_history_providers.dart';
 import 'package:fornea/features/loyalty/presentation/loyalty_providers.dart';
 import 'package:fornea/features/profile/presentation/account_providers.dart';
 
@@ -38,7 +39,9 @@ class RedeemController extends Notifier<String?> {
         ..invalidate(loyaltyAccountProvider)
         ..invalidate(recentTransactionsProvider)
         ..invalidate(availableRedemptionsProvider)
-        ..invalidate(loyaltyProgramProvider);
+        ..invalidate(loyaltyProgramProvider)
+        ..invalidate(pointsHistoryProvider)
+        ..invalidate(redemptionsHistoryProvider);
       return redemption;
     } on ServerException catch (error) {
       // Respuesta definitiva del servidor (sin puntos, agotada…): el próximo intento es otro.

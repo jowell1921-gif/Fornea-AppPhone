@@ -1,14 +1,15 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:fornea/core/formatting/dates.dart';
+import 'package:fornea/core/navigation/app_routes.dart';
 import 'package:fornea/core/network/api_exception.dart';
 import 'package:fornea/core/theme/app_colors.dart';
 import 'package:fornea/core/theme/app_spacing.dart';
 import 'package:fornea/features/loyalty/domain/loyalty_program.dart';
 import 'package:fornea/features/loyalty/domain/points_text.dart';
-import 'package:fornea/features/loyalty/domain/redemption.dart';
 import 'package:fornea/features/loyalty/presentation/loyalty_providers.dart';
 import 'package:fornea/features/loyalty/presentation/redeem_controller.dart';
+import 'package:fornea/features/loyalty/presentation/widgets/loyalty_tiles.dart';
 import 'package:fornea/features/profile/presentation/account_providers.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// «Canjear puntos»: las recompensas del club con su botón. El servidor decide si se puede
@@ -154,7 +155,7 @@ class MyRewardsCard extends ConsumerWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   for (final redemption in list)
-                    _RedemptionRow(redemption: redemption, muted: muted),
+                    RedemptionTile(redemption: redemption),
                   const SizedBox(height: AppSpacing.xs),
                   Text(
                     'Podrás aplicarlas al finalizar tu pedido.',
@@ -167,43 +168,12 @@ class MyRewardsCard extends ConsumerWidget {
               ),
               _ => const LinearProgressIndicator(),
             },
+            TextButton(
+              onPressed: () => context.push(AppRoutes.rewardsHistory),
+              child: const Text('Ver todas mis recompensas'),
+            ),
           ],
         ),
-      ),
-    );
-  }
-}
-
-class _RedemptionRow extends StatelessWidget {
-  const _RedemptionRow({required this.redemption, required this.muted});
-
-  final Redemption redemption;
-  final TextStyle? muted;
-
-  @override
-  Widget build(BuildContext context) {
-    final expires = redemption.expiresAt;
-    final detail = [
-      ?benefitText(redemption.benefit),
-      if (expires != null) 'Caduca el ${formatShortDate(expires)}',
-    ];
-
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: AppSpacing.xs),
-      child: Row(
-        children: [
-          const Icon(Icons.card_giftcard, color: AppColors.tomatoStrong),
-          const SizedBox(width: AppSpacing.sm),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(redemption.rewardName),
-                if (detail.isNotEmpty) Text(detail.join(' · '), style: muted),
-              ],
-            ),
-          ),
-        ],
       ),
     );
   }

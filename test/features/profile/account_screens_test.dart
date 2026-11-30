@@ -145,21 +145,22 @@ void main() {
       expect(find.byType(OrderTile, skipOffstage: false), findsNWidgets(3));
     });
 
-    testWidgets('Pedidos lista el historial y avisa si hay más', (
+    testWidgets('Pedidos lista el historial y carga más al llegar al final', (
       tester,
     ) async {
-      await _pump(tester, const OrdersScreen(), signedIn: true);
+      final adapter = await _pump(tester, const OrdersScreen(), signedIn: true);
 
       expect(find.textContaining('DATOS DE EJEMPLO'), findsNothing);
-      expect(find.byType(OrderTile), findsNWidgets(4));
-      expect(find.text('En preparación'), findsOneWidget);
+      expect(find.byType(OrderTile), findsWidgets);
+      expect(find.text('En preparación'), findsWidgets);
       expect(
         find.textContaining('Pedido nº 1042', findRichText: true),
-        findsOneWidget,
+        findsWidgets,
       );
+      // Hay 60 en el servidor y llegaron 4: al verse el final se pide la página siguiente.
       expect(
-        find.text('Mostrando los 4 últimos de 60 pedidos.'),
-        findsOneWidget,
+        adapter.requests.where((path) => path == '/orders/me').length,
+        greaterThan(1),
       );
     });
   });
