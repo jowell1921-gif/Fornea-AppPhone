@@ -19,6 +19,24 @@ String formatEuro(String amount) {
   return '$sign${_groupThousands(integer)},$cents €';
 }
 
+/// Importe de la API en céntimos enteros: `"9.50"` → `950`. Como la web (`toCents`), solo para
+/// avisos orientativos («te faltan…»); los importes que cuentan los da siempre el servidor.
+int amountToCents(String amount) {
+  final match = _amountPattern.firstMatch(amount.trim());
+  if (match == null) throw FormatException('Importe no válido', amount);
+  final cents =
+      int.parse(match.group(2)!) * 100 +
+      int.parse((match.group(3) ?? '').padRight(2, '0'));
+  return match.group(1) == '-' ? -cents : cents;
+}
+
+/// Céntimos enteros al formato de la API: `950` → `"9.50"`.
+String centsToAmount(int cents) {
+  final sign = cents < 0 ? '-' : '';
+  final value = cents.abs();
+  return '$sign${value ~/ 100}.${(value % 100).toString().padLeft(2, '0')}';
+}
+
 String _groupThousands(String digits) {
   if (digits.length < 5) return digits;
   final buffer = StringBuffer();

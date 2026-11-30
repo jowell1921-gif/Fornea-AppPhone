@@ -204,14 +204,7 @@ class _CheckoutBar extends StatelessWidget {
             // Solo con un importe válido del servidor.
             onPressed: total == null
                 ? null
-                // El checkout (modalidad, hora, pago) llega en la Fase 6.
-                : () => ScaffoldMessenger.of(context).showSnackBar(
-                    const SnackBar(
-                      content: Text(
-                        'Finalizar el pedido llegará con el pago (Fase 6).',
-                      ),
-                    ),
-                  ),
+                : () => context.push(AppRoutes.checkout),
             child: Text(
               total == null
                   ? 'FINALIZAR PEDIDO'

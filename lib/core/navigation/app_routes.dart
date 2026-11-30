@@ -14,6 +14,9 @@ abstract final class AppRoutes {
   /// FORNEA CLUB (pantalla completa, se abre desde Inicio y Perfil).
   static const String club = '/club';
 
+  /// «Finalizar pedido» (pantalla completa, desde el carrito).
+  static const String checkout = '/checkout';
+
   /// «El local»: horario, reparto y contacto (pantalla completa).
   static const String store = '/store';
 

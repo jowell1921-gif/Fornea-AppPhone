@@ -58,6 +58,20 @@ String formatMonthYear(DateTime date) {
 /// Nombre del día ISO de la API: `1` → `lunes`.
 String weekdayName(int isoDay) => _weekdays[(isoDay - 1) % 7];
 
+/// Hora de un instante de la API en la hora del móvil: `20:15`.
+String formatTime(DateTime instant) {
+  final local = instant.toLocal();
+  return '${local.hour.toString().padLeft(2, '0')}:'
+      '${local.minute.toString().padLeft(2, '0')}';
+}
+
+/// Suma días a una fecha de calendario («2026-11-30» + 1 → «2026-12-01»).
+String addCalendarDays(String date, int days) =>
+    DateTime.parse('${date}T00:00:00Z')
+        .add(Duration(days: days))
+        .toIso8601String()
+        .substring(0, 10);
+
 /// Fecha de calendario de la API («2026-12-25») en largo: `jueves 25 de diciembre`.
 ///
 /// Es una fecha sin hora (la del local), así que se interpreta tal cual, sin zona horaria.

@@ -51,20 +51,31 @@ class Quote {
     required this.discounts,
     required this.totals,
     required this.pointsToEarn,
+    this.delivery,
+    this.estimatedMinutes,
   });
 
   factory Quote.fromJson(Object? json) => switch (json) {
     {
-      'lines': final Object? lines,
-      'discounts': final Object? discounts,
-      'totals': final Object? totals,
-      'pointsToEarn': final int pointsToEarn,
-    } =>
+          'lines': final Object? lines,
+          'discounts': final Object? discounts,
+          'totals': final Object? totals,
+          'pointsToEarn': final int pointsToEarn,
+        } &&
+        final Map<String, Object?> body =>
       Quote(
         lines: parseList(lines, QuoteLine.fromJson),
         discounts: parseList(discounts, QuoteDiscount.fromJson),
         totals: QuoteTotals.fromJson(totals),
         pointsToEarn: pointsToEarn,
+        delivery: switch (body['delivery']) {
+          null => null,
+          final Object delivery => QuoteDelivery.fromJson(delivery),
+        },
+        estimatedMinutes: switch (body['estimatedMinutes']) {
+          final int minutes => minutes,
+          _ => null,
+        },
       ),
     _ => throw const UnexpectedResponseException('Presupuesto no válido'),
   };
@@ -72,6 +83,12 @@ class Quote {
   final List<QuoteLine> lines;
   final List<QuoteDiscount> discounts;
   final QuoteTotals totals;
+
+  /// Solo en los presupuestos a domicilio: si se reparte y si se alcanza el mínimo.
+  final QuoteDelivery? delivery;
+
+  /// Minutos aproximados (preparación o reparto de la zona), según el servidor.
+  final int? estimatedMinutes;
 
   /// Estimación de puntos de FORNEA CLUB; la cifra definitiva la decide el servidor al
   /// completar el pedido.
@@ -131,6 +148,39 @@ class QuoteLine {
     {'optionId': final String id} => id,
     _ => throw const UnexpectedResponseException('Opción no válida'),
   };
+}
+
+/// Reparto según el servidor para el código postal del presupuesto.
+class QuoteDelivery {
+  const QuoteDelivery({
+    required this.covered,
+    required this.zoneName,
+    required this.minimumOrder,
+    required this.belowMinimum,
+  });
+
+  factory QuoteDelivery.fromJson(Object? json) => switch (json) {
+    {
+      'covered': final bool covered,
+      'zoneName': final String? zoneName,
+      'minimumOrder': final String? minimumOrder,
+      'belowMinimum': final bool belowMinimum,
+    } =>
+      QuoteDelivery(
+        covered: covered,
+        zoneName: zoneName,
+        minimumOrder: minimumOrder,
+        belowMinimum: belowMinimum,
+      ),
+    _ => throw const UnexpectedResponseException('Reparto no válido'),
+  };
+
+  final bool covered;
+  final String? zoneName;
+
+  /// Pedido mínimo de la zona (`"15.00"`), en productos y descontados los descuentos.
+  final String? minimumOrder;
+  final bool belowMinimum;
 }
 
 class QuoteDiscount {

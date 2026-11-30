@@ -23,6 +23,9 @@ class CartTotals extends StatelessWidget {
             label: discount.description,
             value: '-${formatEuro(discount.amount)}',
           ),
+        // Solo en los presupuestos a domicilio, como en la web.
+        if (quote.delivery != null)
+          _Row(label: 'Gastos de envío', value: formatEuro(totals.deliveryFee)),
         const SizedBox(height: AppSpacing.xs),
         _Row(label: 'Total', value: formatEuro(totals.total), strong: true),
         Align(
