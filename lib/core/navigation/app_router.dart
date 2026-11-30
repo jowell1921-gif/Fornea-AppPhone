@@ -15,6 +15,7 @@ import 'package:fornea/features/loyalty/presentation/club_screen.dart';
 import 'package:fornea/features/orders/presentation/orders_screen.dart';
 import 'package:fornea/features/profile/presentation/edit_profile_screen.dart';
 import 'package:fornea/features/profile/presentation/profile_screen.dart';
+import 'package:fornea/features/store/presentation/store_screen.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -57,6 +58,10 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: AppRoutes.club,
         builder: (context, state) => const ClubScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.store,
+        builder: (context, state) => const StoreScreen(),
       ),
       GoRoute(
         path: AppRoutes.productPattern,

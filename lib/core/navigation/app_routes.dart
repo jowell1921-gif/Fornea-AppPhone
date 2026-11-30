@@ -14,6 +14,9 @@ abstract final class AppRoutes {
   /// FORNEA CLUB (pantalla completa, se abre desde Inicio y Perfil).
   static const String club = '/club';
 
+  /// «El local»: horario, reparto y contacto (pantalla completa).
+  static const String store = '/store';
+
   /// Acceso a la cuenta (pantalla completa).
   static const String login = '/login';
   static const String register = '/register';

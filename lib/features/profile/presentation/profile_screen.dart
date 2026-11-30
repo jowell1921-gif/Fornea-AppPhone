@@ -316,6 +316,14 @@ class _MoreSection extends StatelessWidget {
             onTap: () => context.push(AppRoutes.club),
           ),
           const Divider(height: 1),
+          ListTile(
+            leading: const Icon(Icons.storefront_outlined),
+            title: const Text('El local'),
+            subtitle: const Text('Horario, reparto y contacto'),
+            trailing: const Icon(Icons.chevron_right),
+            onTap: () => context.push(AppRoutes.store),
+          ),
+          const Divider(height: 1),
           // Las licencias OFL de las tipografías deben quedar accesibles desde la app.
           ListTile(
             leading: const Icon(Icons.description_outlined),

@@ -13,6 +13,32 @@ const List<String> _shortMonths = [
   'dic',
 ];
 
+const List<String> _months = [
+  'enero',
+  'febrero',
+  'marzo',
+  'abril',
+  'mayo',
+  'junio',
+  'julio',
+  'agosto',
+  'septiembre',
+  'octubre',
+  'noviembre',
+  'diciembre',
+];
+
+/// Días de la semana en el orden ISO de la API (1 = lunes … 7 = domingo).
+const List<String> _weekdays = [
+  'lunes',
+  'martes',
+  'miércoles',
+  'jueves',
+  'viernes',
+  'sábado',
+  'domingo',
+];
+
 /// Fecha corta en español, como la web: `28 nov 2026`.
 ///
 /// La API envía las fechas en UTC (`2026-11-28T18:30:00.000Z`); se muestran en la hora local
@@ -25,20 +51,17 @@ String formatShortDate(DateTime date) {
 
 /// Mes y año: `noviembre de 2026` («Cliente desde…»).
 String formatMonthYear(DateTime date) {
-  const months = [
-    'enero',
-    'febrero',
-    'marzo',
-    'abril',
-    'mayo',
-    'junio',
-    'julio',
-    'agosto',
-    'septiembre',
-    'octubre',
-    'noviembre',
-    'diciembre',
-  ];
   final local = date.toLocal();
-  return '${months[local.month - 1]} de ${local.year}';
+  return '${_months[local.month - 1]} de ${local.year}';
+}
+
+/// Nombre del día ISO de la API: `1` → `lunes`.
+String weekdayName(int isoDay) => _weekdays[(isoDay - 1) % 7];
+
+/// Fecha de calendario de la API («2026-12-25») en largo: `jueves 25 de diciembre`.
+///
+/// Es una fecha sin hora (la del local), así que se interpreta tal cual, sin zona horaria.
+String formatCalendarDay(String date) {
+  final day = DateTime.parse(date);
+  return '${weekdayName(day.weekday)} ${day.day} de ${_months[day.month - 1]}';
 }
