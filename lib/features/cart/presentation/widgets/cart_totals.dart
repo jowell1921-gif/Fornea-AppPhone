@@ -1,5 +1,6 @@
 import 'package:fornea/core/formatting/money.dart';
 import 'package:fornea/core/theme/app_spacing.dart';
+import 'package:fornea/core/widgets/fit_text.dart';
 import 'package:fornea/features/checkout/domain/quote.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -61,7 +62,9 @@ class _Row extends StatelessWidget {
       child: Row(
         children: [
           Expanded(child: Text(label, style: style)),
-          Text(value, style: style),
+          const SizedBox(width: AppSpacing.sm),
+          // Con letra muy grande, el importe se reduce lo justo en vez de salirse.
+          FitText(child: Text(value, style: style)),
         ],
       ),
     );

@@ -14,6 +14,10 @@ class FakeHttpAdapter implements HttpClientAdapter {
   /// la prueba.
   final Map<String, FakeResponse> routes;
 
+  /// Rutas cuya respuesta depende del cuerpo enviado (por ejemplo, con o sin cupón). Se miran
+  /// antes que [routes].
+  final Map<String, FakeResponse Function(Object? body)> responders = {};
+
   /// Rutas pedidas, en orden, para comprobar cuántas llamadas se hicieron.
   final List<String> requests = [];
 
@@ -41,8 +45,10 @@ class FakeHttpAdapter implements HttpClientAdapter {
       headers: {...options.headers},
     ));
     // Primero «MÉTODO /ruta» (p. ej. «PATCH /me»); si no, solo la ruta.
+    final key = '${options.method} ${options.path}';
+    final responder = responders[key] ?? responders[options.path];
     final route =
-        routes['${options.method} ${options.path}'] ?? routes[options.path];
+        responder?.call(options.data) ?? routes[key] ?? routes[options.path];
     if (route == null || route.body == null) {
       throw DioException.connectionError(
         requestOptions: options,

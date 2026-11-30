@@ -39,9 +39,11 @@ class PointsCard extends StatelessWidget {
           children: [
             Text('Mis puntos FORNEA CLUB', style: theme.textTheme.titleLarge),
             const SizedBox(height: AppSpacing.sm),
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.baseline,
-              textBaseline: TextBaseline.alphabetic,
+            // Wrap: con letra grande o pantalla estrecha, el texto pasa debajo del número en
+            // vez de salirse de la tarjeta.
+            Wrap(
+              spacing: AppSpacing.sm,
+              crossAxisAlignment: WrapCrossAlignment.end,
               children: [
                 Text(
                   '${account.balance}',
@@ -49,10 +51,8 @@ class PointsCard extends StatelessWidget {
                     color: AppColors.tomatoDeep,
                   ),
                 ),
-                const SizedBox(width: AppSpacing.sm),
-                // Flexible: con letra grande o pantalla estrecha, el texto baja de línea en
-                // vez de salirse de la tarjeta.
-                Flexible(
+                Padding(
+                  padding: const EdgeInsets.only(bottom: AppSpacing.sm),
                   child: Text(
                     account.balance == 1
                         ? 'punto acumulado'

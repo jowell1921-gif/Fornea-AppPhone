@@ -131,10 +131,12 @@ class _StatusBadge extends StatelessWidget {
           children: [
             Icon(Icons.circle, size: 10, color: color),
             const SizedBox(width: AppSpacing.sm),
-            Text(
-              open ? 'Abierto ahora' : 'Cerrado ahora',
-              style: Theme.of(context).textTheme.titleSmall
-                  ?.copyWith(color: AppColors.cream),
+            Flexible(
+              child: Text(
+                open ? 'Abierto ahora' : 'Cerrado ahora',
+                style: Theme.of(context).textTheme.titleSmall
+                    ?.copyWith(color: AppColors.cream),
+              ),
             ),
           ],
         ),

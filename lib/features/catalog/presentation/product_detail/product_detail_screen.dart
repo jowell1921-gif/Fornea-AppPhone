@@ -7,6 +7,7 @@ import 'package:fornea/core/theme/app_colors.dart';
 import 'package:fornea/core/theme/app_spacing.dart';
 import 'package:fornea/core/widgets/empty_state.dart';
 import 'package:fornea/core/widgets/error_view.dart';
+import 'package:fornea/core/widgets/fit_text.dart';
 import 'package:fornea/core/widgets/info_tag.dart';
 import 'package:fornea/core/widgets/loading_view.dart';
 import 'package:fornea/core/widgets/product_image.dart';
@@ -251,20 +252,22 @@ class _Information extends StatelessWidget {
               ),
             ),
             const SizedBox(width: AppSpacing.sm),
-            Text.rich(
-              TextSpan(
-                children: [
-                  TextSpan(
-                    text: 'desde ',
-                    style: theme.textTheme.bodySmall?.merge(muted),
-                  ),
-                  TextSpan(
-                    text: formatEuro(product.price),
-                    style: theme.textTheme.titleLarge?.copyWith(
-                      fontWeight: FontWeight.w700,
+            FitText(
+              child: Text.rich(
+                TextSpan(
+                  children: [
+                    TextSpan(
+                      text: 'desde ',
+                      style: theme.textTheme.bodySmall?.merge(muted),
                     ),
-                  ),
-                ],
+                    TextSpan(
+                      text: formatEuro(product.price),
+                      style: theme.textTheme.titleLarge?.copyWith(
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                  ],
+                ),
               ),
             ),
           ],

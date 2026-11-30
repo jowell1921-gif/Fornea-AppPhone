@@ -2,6 +2,7 @@ import 'package:fornea/core/formatting/dates.dart';
 import 'package:fornea/core/formatting/money.dart';
 import 'package:fornea/core/navigation/app_routes.dart';
 import 'package:fornea/core/theme/app_spacing.dart';
+import 'package:fornea/core/widgets/fit_text.dart';
 import 'package:fornea/core/widgets/info_tag.dart';
 import 'package:fornea/features/orders/domain/order_summary.dart';
 import 'package:go_router/go_router.dart';
@@ -63,10 +64,14 @@ class OrderTile extends StatelessWidget {
                   ],
                 ),
               ),
-              Text(
-                formatEuro(order.total),
-                style: theme.textTheme.titleMedium?.copyWith(
-                  fontWeight: FontWeight.w700,
+              const SizedBox(width: AppSpacing.sm),
+              FitText(
+                maxWidthFraction: 0.3,
+                child: Text(
+                  formatEuro(order.total),
+                  style: theme.textTheme.titleMedium?.copyWith(
+                    fontWeight: FontWeight.w700,
+                  ),
                 ),
               ),
               const Icon(Icons.chevron_right),

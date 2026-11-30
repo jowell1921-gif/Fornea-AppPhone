@@ -24,8 +24,9 @@ import 'package:fornea/features/store/presentation/store_screen.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// El router se expone como provider para que, en la Fase 5, pueda leer el estado de la sesión
-/// (por ejemplo, para redirigir al inicio de sesión) sin depender de variables globales.
+/// Rutas de la app. Las pestañas van en un `StatefulShellRoute` (cada una conserva su estado);
+/// el resto son pantallas completas. Las que exigen sesión no redirigen: muestran «Inicia
+/// sesión» en su sitio, como la web. Es un provider para poder sustituirlo en las pruebas.
 final appRouterProvider = Provider<GoRouter>((ref) {
   final router = GoRouter(
     initialLocation: AppRoutes.home,

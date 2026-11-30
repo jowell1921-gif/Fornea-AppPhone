@@ -40,11 +40,14 @@ class InfoTag extends StatelessWidget {
               Icon(icon, size: 14, color: colors.onSecondaryContainer),
               const SizedBox(width: AppSpacing.xs),
             ],
-            Text(
-              label,
-              style: theme.textTheme.labelMedium?.copyWith(
-                color: colors.onSecondaryContainer,
-                fontWeight: FontWeight.w600,
+            // Flexible: con letra grande, la etiqueta baja de línea en vez de desbordarse.
+            Flexible(
+              child: Text(
+                label,
+                style: theme.textTheme.labelMedium?.copyWith(
+                  color: colors.onSecondaryContainer,
+                  fontWeight: FontWeight.w600,
+                ),
               ),
             ),
           ],

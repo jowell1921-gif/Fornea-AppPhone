@@ -78,11 +78,29 @@ sesión se guarda cifrada (Keystore en Android, Keychain en iOS).
 
 | Comando | Qué hace |
 |---|---|
-| `dart format lib test` | Da formato al código |
+| `dart format lib test integration_test` | Da formato al código |
 | `flutter analyze` | Análisis estático (reglas en `analysis_options.yaml`) |
-| `flutter test` | Ejecuta las pruebas de `test/` |
+| `flutter test` | Ejecuta las pruebas de `test/` (sin red: el servidor se simula) |
+| `flutter test --coverage` | Igual, y guarda la cobertura en `coverage/lcov.info` (ignorado por Git) |
 
-Antes de dar por terminada una tarea, los tres deben terminar sin errores.
+Antes de dar por terminada una tarea, los tres primeros deben terminar sin errores.
+
+`test/quality/` comprueba las pantallas principales en un móvil pequeño con la letra al 200 %
+(sin desbordes) y las guías de accesibilidad de Flutter (tamaño táctil, etiquetas y contraste).
+
+### Prueba de extremo a extremo (en el móvil)
+
+`integration_test/cash_order_test.dart` usa la app real contra el **backend local**: inicia
+sesión, añade un producto, crea un pedido **en efectivo** para recoger y lo cancela. Nunca usa el
+pago online.
+
+1. Crea `config/e2e.json` (ignorado por Git) copiando `config/dev.json` y añadiendo
+   `"E2E_EMAIL"` y `"E2E_PASSWORD"` de una cuenta de pruebas con el perfil completo.
+2. Con el móvil conectado, los túneles `adb reverse` activos y el backend en marcha:
+
+```
+flutter test integration_test/cash_order_test.dart -d <serie> --dart-define-from-file=config/e2e.json
+```
 
 ## Estructura
 
