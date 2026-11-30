@@ -18,6 +18,10 @@ String authErrorMessage(Object error) => switch (error) {
 const String authNetworkError =
     'No se pudo conectar con el servicio de acceso. Revisa tu conexión.';
 
+/// Fallo al volver de Google (cancelado o caducado), con el texto de la web (`/acceso?error=callback`).
+const String authCallbackError =
+    'No hemos podido completar el acceso. El enlace puede haber caducado: inténtalo de nuevo.';
+
 /// Sin Supabase configurado (solo puede pasar en desarrollo), como avisa la web.
 const String authNotConfiguredError =
     'El acceso de usuarios no está configurado en este entorno (faltan las claves de '

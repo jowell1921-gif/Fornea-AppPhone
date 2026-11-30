@@ -4,6 +4,7 @@ import 'package:fornea/app.dart';
 import 'package:fornea/core/config/app_config.dart';
 import 'package:fornea/core/network/retry_policy.dart';
 import 'package:fornea/core/theme/font_licenses.dart';
+import 'package:fornea/features/auth/data/auth_callback.dart';
 import 'package:fornea/features/auth/data/auth_providers.dart';
 import 'package:fornea/features/auth/data/secure_session_storage.dart';
 import 'package:material_ui/material_ui.dart';
@@ -38,8 +39,8 @@ Future<SupabaseClient?> _initSupabase() async {
     authOptions: const FlutterAuthClientOptions(
       localStorage: SecureSessionStorage(storage),
       pkceAsyncStorage: SecurePkceStorage(storage),
-      // Los enlaces de vuelta a la app (Google, correos) llegan en la tarea 5.6.
-      detectSessionInUri: false,
+      // Al volver de Google, Supabase canjea el código del enlace por la sesión (flujo PKCE).
+      detectSessionInUriPredicate: isAuthCallback,
     ),
   );
   return Supabase.instance.client;

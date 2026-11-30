@@ -14,7 +14,11 @@ final authSessionProvider = StreamProvider<Session?>((ref) async* {
     return;
   }
   yield auth.currentSession;
-  yield* auth.onAuthStateChange.map((state) => state.session);
+  yield* auth.onAuthStateChange
+      // Un fallo al volver de Google llega como error del stream, pero la sesión no cambia:
+      // lo muestra el botón de Google (`AuthRepository.callbackErrors`).
+      .handleError((Object _) {})
+      .map((state) => state.session);
 });
 
 /// Id del usuario con sesión, o `null`. Los datos de la cuenta lo observan para recargarse

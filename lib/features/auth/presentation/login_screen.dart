@@ -6,11 +6,12 @@ import 'package:fornea/features/auth/data/auth_repository.dart';
 import 'package:fornea/features/auth/domain/auth_validators.dart';
 import 'package:fornea/features/auth/presentation/auth_error_message.dart';
 import 'package:fornea/features/auth/presentation/widgets/auth_form_parts.dart';
+import 'package:fornea/features/auth/presentation/widgets/google_sign_in_button.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
-/// «Acceder» con correo y contraseña: la misma cuenta que en la web.
+/// «Acceder» con Google o con correo y contraseña: la misma cuenta que en la web.
 class LoginScreen extends ConsumerStatefulWidget {
   const LoginScreen({super.key});
 
@@ -46,12 +47,9 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     });
     try {
       await repository.signIn(email: _email.text, password: _password.text);
-      if (!mounted) return;
-      // Para que el gestor de contraseñas del sistema ofrezca guardarla.
+      // Para que el gestor de contraseñas del sistema ofrezca guardarla. La pantalla la cierra
+      // `AuthScaffold` al detectar la sesión.
       TextInput.finishAutofillContext();
-      ScaffoldMessenger.of(context)
-          .showSnackBar(const SnackBar(content: Text('Has iniciado sesión.')));
-      context.pop();
     } on AuthException catch (error) {
       if (mounted) setState(() => _error = authErrorMessage(error));
     } finally {
@@ -67,6 +65,8 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
       title: 'Acceder',
       description: 'Entra para hacer pedidos, ver tu historial y sumar puntos.',
       children: [
+        const GoogleSignInButton(),
+        const OrWithEmailDivider(),
         Form(
           key: _formKey,
           child: AutofillGroup(

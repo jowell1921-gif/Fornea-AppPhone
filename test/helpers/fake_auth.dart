@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/misc.dart';
 import 'package:fornea/features/auth/data/auth_providers.dart';
 import 'package:fornea/features/auth/data/auth_repository.dart';
@@ -48,6 +50,22 @@ class FakeAuthRepository implements AuthRepository {
     if (error case final error?) throw error;
     return signUpStartsSession;
   }
+
+  /// Simula los fallos que llegan al volver de Google.
+  final StreamController<AuthException> callbackErrorsController =
+      StreamController<AuthException>.broadcast();
+
+  @override
+  Future<bool> signInWithGoogle() async {
+    calls.add('google');
+    if (error case final error?) throw error;
+    return true;
+  }
+
+  @override
+  Stream<AuthException> get callbackErrors => callbackErrorsController.stream;
+
+  Future<void> dispose() => callbackErrorsController.close();
 
   @override
   Future<void> requestPasswordReset(String email) async {

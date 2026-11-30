@@ -5,11 +5,12 @@ import 'package:fornea/features/auth/data/auth_repository.dart';
 import 'package:fornea/features/auth/domain/auth_validators.dart';
 import 'package:fornea/features/auth/presentation/auth_error_message.dart';
 import 'package:fornea/features/auth/presentation/widgets/auth_form_parts.dart';
+import 'package:fornea/features/auth/presentation/widgets/google_sign_in_button.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
-/// «Crear cuenta», con los mismos campos y reglas que la web.
+/// «Crear cuenta» con Google o con correo, con los mismos campos y reglas que la web.
 class RegisterScreen extends ConsumerStatefulWidget {
   const RegisterScreen({super.key});
 
@@ -60,13 +61,9 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
         email: _email.text,
         password: _password.text,
       );
-      if (!mounted) return;
-      if (signedIn) {
-        ScaffoldMessenger.of(context)
-            .showSnackBar(const SnackBar(content: Text('Cuenta creada.')));
-        context.pop();
-      } else {
-        // Con la confirmación de correo activada no hay sesión hasta pulsar el enlace.
+      // Con sesión ya iniciada, `AuthScaffold` cierra la pantalla. Con la confirmación de correo
+      // activada (lo normal) no hay sesión hasta pulsar el enlace.
+      if (!signedIn && mounted) {
         setState(() => _pendingConfirmation = _email.text.trim());
       }
     } on AuthException catch (error) {
@@ -106,6 +103,8 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
       title: 'Crear cuenta',
       description: 'Necesitas una cuenta para hacer pedidos y sumar puntos.',
       children: [
+        const GoogleSignInButton(),
+        const OrWithEmailDivider(),
         Form(
           key: _formKey,
           child: AutofillGroup(

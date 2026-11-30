@@ -2,8 +2,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:fornea/core/theme/app_colors.dart';
 import 'package:fornea/core/theme/app_spacing.dart';
 import 'package:fornea/core/widgets/section_heading.dart';
+import 'package:fornea/features/auth/data/auth_providers.dart';
 import 'package:fornea/features/auth/data/auth_repository.dart';
 import 'package:fornea/features/auth/presentation/auth_error_message.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Estructura común de las pantallas de acceso: título y texto de la web, aviso si el acceso
@@ -23,6 +25,16 @@ class AuthScaffold extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final configured = ref.watch(authRepositoryProvider) != null;
+
+    // Al entrar (con correo, o al volver de Google con la app ya en otra pantalla del sistema)
+    // se cierra la pantalla de acceso y se vuelve a donde se estaba.
+    ref.listen(currentUserIdProvider, (previous, next) {
+      if (previous != null || next == null) return;
+      if (!(ModalRoute.of(context)?.isCurrent ?? false)) return;
+      ScaffoldMessenger.of(context)
+          .showSnackBar(const SnackBar(content: Text('Has iniciado sesión.')));
+      context.pop();
+    });
 
     return Scaffold(
       appBar: AppBar(),
@@ -47,6 +59,29 @@ class AuthScaffold extends ConsumerWidget {
       ),
     );
   }
+}
+
+/// Separa el botón de Google del formulario, como en la web.
+class OrWithEmailDivider extends StatelessWidget {
+  const OrWithEmailDivider({super.key});
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.symmetric(vertical: AppSpacing.md),
+    child: Row(
+      children: [
+        const Expanded(child: Divider()),
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
+          child: Text(
+            'o con tu correo',
+            style: Theme.of(context).textTheme.bodySmall,
+          ),
+        ),
+        const Expanded(child: Divider()),
+      ],
+    ),
+  );
 }
 
 /// Campo de contraseña con el botón de mostrar u ocultar.

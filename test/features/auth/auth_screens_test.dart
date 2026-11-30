@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:fornea/features/auth/data/auth_callback.dart';
 import 'package:fornea/features/auth/data/auth_repository.dart';
 import 'package:fornea/features/auth/domain/auth_validators.dart';
 import 'package:fornea/features/auth/presentation/forgot_password_screen.dart';
@@ -112,6 +113,42 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Revisa tu correo'), findsOneWidget);
+  });
+
+  testWidgets('Google: abre el acceso y avisa si la vuelta falla', (
+    tester,
+  ) async {
+    final repository = FakeAuthRepository();
+    addTearDown(repository.dispose);
+    await _pump(tester, const LoginScreen(), repository: repository);
+
+    await tester.tap(find.text('Continuar con Google'));
+    await tester.pumpAndSettle();
+    expect(repository.calls, ['google']);
+
+    repository.callbackErrorsController.add(
+      const AuthException('x', code: 'flow_state_expired'),
+    );
+    await tester.pumpAndSettle();
+    expect(
+      find.textContaining('El enlace puede haber caducado'),
+      findsOneWidget,
+    );
+  });
+
+  test('solo se aceptan los enlaces de vuelta del acceso', () {
+    expect(
+      isAuthCallback(Uri.parse('io.fornea.app://login-callback/?code=abc')),
+      isTrue,
+    );
+    expect(
+      isAuthCallback(Uri.parse('io.fornea.app://otra-cosa/?code=abc')),
+      isFalse,
+    );
+    expect(
+      isAuthCallback(Uri.parse('https://evil.example/?code=abc')),
+      isFalse,
+    );
   });
 
   testWidgets('sin Supabase configurado lo avisa', (tester) async {

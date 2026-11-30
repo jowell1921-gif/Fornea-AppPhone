@@ -1,8 +1,11 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:fornea/features/auth/data/auth_callback.dart';
 import 'package:fornea/features/auth/data/auth_providers.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
-/// Acceso con correo y contraseña, o `null` si Supabase no está configurado.
+/// Acceso con correo y contraseña o con Google, o `null` si Supabase no está configurado.
 final authRepositoryProvider = Provider<AuthRepository?>((ref) {
   final auth = ref.watch(supabaseClientProvider)?.auth;
   return auth == null ? null : SupabaseAuthRepository(auth);
@@ -20,6 +23,13 @@ abstract interface class AuthRepository {
     required String email,
     required String password,
   });
+
+  /// Abre Google en el navegador. Devuelve `false` si no se pudo abrir. La sesión no llega aquí,
+  /// sino después, cuando Google devuelve a la app por `authCallbackUrl`.
+  Future<bool> signInWithGoogle();
+
+  /// Fallos al volver a la app desde Google (acceso cancelado, enlace caducado…).
+  Stream<AuthException> get callbackErrors;
 
   /// Envía el correo para crear una contraseña nueva (se completa en la web).
   Future<void> requestPasswordReset(String email);
@@ -52,6 +62,24 @@ class SupabaseAuthRepository implements AuthRepository {
     );
     return response.session != null;
   }
+
+  @override
+  Future<bool> signInWithGoogle() => _auth.signInWithOAuth(
+    OAuthProvider.google,
+    redirectTo: authCallbackUrl,
+    // Navegador del sistema también en iOS: la pestaña integrada no se cierra sola al volver.
+    authScreenLaunchMode: LaunchMode.externalApplication,
+  );
+
+  @override
+  Stream<AuthException> get callbackErrors => _auth.onAuthStateChange.transform(
+    StreamTransformer<AuthState, AuthException>.fromHandlers(
+      handleData: (_, _) {},
+      handleError: (error, _, sink) {
+        if (error is AuthException) sink.add(error);
+      },
+    ),
+  );
 
   @override
   Future<void> requestPasswordReset(String email) =>
