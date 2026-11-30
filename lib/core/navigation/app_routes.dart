@@ -25,6 +25,13 @@ abstract final class AppRoutes {
   /// «Editar mis datos» (pantalla completa).
   static const String editProfile = '/account/edit';
 
+  /// «Mis direcciones» y su formulario (pantalla completa).
+  static const String addresses = '/account/addresses';
+  static const String newAddress = '/account/addresses/new';
+  static const String editAddressPattern = '/account/addresses/:id';
+  static String editAddress(String id) =>
+      '/account/addresses/${Uri.encodeComponent(id)}';
+
   /// Solo existe en modo debug.
   static const String devComponents = '/dev/components';
 }

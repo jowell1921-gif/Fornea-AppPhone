@@ -102,6 +102,17 @@ class _AccountSections extends ConsumerWidget {
           AccountHeader(profile: profile),
           const SizedBox(height: AppSpacing.md),
           _MyDataCard(profile: profile),
+          const SizedBox(height: AppSpacing.md),
+          Card(
+            margin: EdgeInsets.zero,
+            child: ListTile(
+              leading: const Icon(Icons.location_on_outlined),
+              title: const Text('Mis direcciones'),
+              subtitle: const Text('Para pedir a domicilio'),
+              trailing: const Icon(Icons.chevron_right),
+              onTap: () => context.push(AppRoutes.addresses),
+            ),
+          ),
           const SizedBox(height: AppSpacing.lg),
           const _Activity(),
         ],

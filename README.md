@@ -65,6 +65,10 @@ flutter run -d <serie> --dart-define-from-file=config/dev.json
 **En el emulador** (`10.0.2.2` es el `localhost` del PC visto desde él):
 `flutter run --dart-define-from-file=config/emulator.json`.
 
+**Desde VS Code** (▶ / F5): crea `.vscode/launch.json` (no se sube a Git) con una configuración por
+entorno que pase `"args": ["--dart-define-from-file=config/dev.json"]` y elígela en «Ejecutar y
+depurar». Con el botón ▶ sin esa opción, la app arranca sin cuentas.
+
 Sin archivo, en debug la app usa el servidor local del emulador y funciona sin cuentas. En la
 versión publicada todas las variables son **obligatorias**. HTTP sin cifrar solo se permite en debug
 y solo hacia el PC de desarrollo (`android/app/src/debug/res/xml/network_security_config.xml`). La

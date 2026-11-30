@@ -4,6 +4,8 @@ import 'package:fornea/core/navigation/app_routes.dart';
 import 'package:fornea/core/navigation/main_shell.dart';
 import 'package:fornea/core/navigation/not_found_screen.dart';
 import 'package:fornea/dev/components_preview_screen.dart';
+import 'package:fornea/features/addresses/presentation/address_form_screen.dart';
+import 'package:fornea/features/addresses/presentation/addresses_screen.dart';
 import 'package:fornea/features/auth/presentation/forgot_password_screen.dart';
 import 'package:fornea/features/auth/presentation/login_screen.dart';
 import 'package:fornea/features/auth/presentation/register_screen.dart';
@@ -42,6 +44,20 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: AppRoutes.editProfile,
         builder: (context, state) => const EditProfileScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.addresses,
+        builder: (context, state) => const AddressesScreen(),
+      ),
+      // «new» antes que «:id»: GoRouter usa la primera ruta que encaja.
+      GoRoute(
+        path: AppRoutes.newAddress,
+        builder: (context, state) => const AddressFormScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.editAddressPattern,
+        builder: (context, state) =>
+            AddressFormScreen(addressId: state.pathParameters['id']),
       ),
       GoRoute(
         path: AppRoutes.login,

@@ -87,6 +87,15 @@ class ApiClient {
   Future<Object?> put(String path, {Object? body}) =>
       _send(() => _dio.put<Object?>(path, data: body));
 
+  /// `DELETE`. La API responde `204` sin cuerpo, así que no devuelve nada.
+  Future<void> delete(String path) async {
+    try {
+      await _dio.delete<Object?>(path);
+    } on DioException catch (error) {
+      throw _translate(error);
+    }
+  }
+
   Future<Object?> _send(Future<Response<Object?>> Function() request) async {
     try {
       final response = await request();
