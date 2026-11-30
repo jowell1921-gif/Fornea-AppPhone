@@ -22,11 +22,15 @@ class AddressesController extends AsyncNotifier<List<Address>> {
     return ref.watch(addressesRepositoryProvider).fetchAll();
   }
 
-  /// Crea ([id] nulo) o modifica una dirección. Si falla, lanza la excepción y la lista no cambia.
-  Future<void> save(AddressInput input, {String? id}) => _change(
-    () =>
-        id == null ? _repository.create(input) : _repository.update(id, input),
-  );
+  /// Crea ([id] nulo) o modifica una dirección y devuelve cómo quedó. Si falla, lanza la excepción
+  /// y la lista no cambia.
+  Future<Address> save(AddressInput input, {String? id}) async {
+    final saved = id == null
+        ? await _repository.create(input)
+        : await _repository.update(id, input);
+    state = AsyncData(await _repository.fetchAll());
+    return saved;
+  }
 
   Future<void> makeDefault(String id) =>
       _change(() => _repository.makeDefault(id));

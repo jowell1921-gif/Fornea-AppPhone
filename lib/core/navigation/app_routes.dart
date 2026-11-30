@@ -17,6 +17,12 @@ abstract final class AppRoutes {
   /// «Finalizar pedido» (pantalla completa, desde el carrito).
   static const String checkout = '/checkout';
 
+  /// Detalle y seguimiento de un pedido (pantalla completa). Con [pay], recién creado con pago
+  /// online: abre el pago al entrar.
+  static const String orderPattern = '/order/:id';
+  static String order(String id, {bool pay = false}) =>
+      '/order/${Uri.encodeComponent(id)}${pay ? '?pay=1' : ''}';
+
   /// «El local»: horario, reparto y contacto (pantalla completa).
   static const String store = '/store';
 

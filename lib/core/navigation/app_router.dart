@@ -15,6 +15,7 @@ import 'package:fornea/features/catalog/presentation/product_detail/product_deta
 import 'package:fornea/features/checkout/presentation/checkout_screen.dart';
 import 'package:fornea/features/home/presentation/home_screen.dart';
 import 'package:fornea/features/loyalty/presentation/club_screen.dart';
+import 'package:fornea/features/orders/presentation/order_detail_screen.dart';
 import 'package:fornea/features/orders/presentation/orders_screen.dart';
 import 'package:fornea/features/profile/presentation/edit_profile_screen.dart';
 import 'package:fornea/features/profile/presentation/profile_screen.dart';
@@ -79,6 +80,13 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: AppRoutes.checkout,
         builder: (context, state) => const CheckoutScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.orderPattern,
+        builder: (context, state) => OrderDetailScreen(
+          orderId: state.pathParameters['id']!,
+          startPayment: state.uri.queryParameters['pay'] == '1',
+        ),
       ),
       GoRoute(
         path: AppRoutes.store,

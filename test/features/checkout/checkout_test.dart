@@ -13,6 +13,7 @@ import 'package:fornea/features/checkout/presentation/checkout_screen.dart';
 import 'package:fornea/features/store/domain/delivery_zone.dart';
 import 'package:fornea/features/store/domain/order_options.dart';
 import 'package:fornea/features/store/domain/store_settings.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../helpers/fake_api.dart';
@@ -219,6 +220,7 @@ void main() {
         ),
         '/delivery-zones': (status: 200, body: {'data': <Object?>[]}),
         '/loyalty/redemptions': (status: 200, body: {'data': <Object?>[]}),
+        'POST /orders': (status: 201, body: {'data': orderJson()}),
         '/checkout/quote': (
           status: 200,
           body: quoteJson(
@@ -227,6 +229,18 @@ void main() {
           ),
         ),
       });
+      final router = GoRouter(
+        initialLocation: '/checkout',
+        routes: [
+          GoRoute(path: '/', builder: (_, _) => const Text('carrito')),
+          GoRoute(path: '/checkout', builder: (_, _) => const CheckoutScreen()),
+          GoRoute(
+            path: '/order/:id',
+            builder: (_, state) => Text('pedido ${state.pathParameters['id']}'),
+          ),
+        ],
+      );
+      addTearDown(router.dispose);
       await tester.pumpWidget(
         ProviderScope(
           retry: (_, _) => null,
@@ -237,7 +251,7 @@ void main() {
               MemoryCartStorage([cartLine('p1')]),
             ),
           ],
-          child: const MaterialApp(home: CheckoutScreen()),
+          child: MaterialApp.router(routerConfig: router),
         ),
       );
       await tester.pumpAndSettle();
@@ -271,6 +285,16 @@ void main() {
       // Solo identificadores: nunca precios.
       expect(quoteBody, containsPair('type', 'PICKUP'));
       expect(quoteBody, isNot(contains('postalCode')));
+
+      // Confirmar crea el pedido con su clave de idempotencia y abre su pantalla.
+      await tester.tap(confirm);
+      await tester.pumpAndSettle();
+      final create = adapter.calls.singleWhere(
+        (call) => call.path == '/orders',
+      );
+      expect(create.headers['Idempotency-Key'], isA<String>());
+      expect(create.body, containsPair('paymentMethod', 'CASH_PICKUP'));
+      expect(find.text('pedido o1'), findsOneWidget);
     },
   );
 }

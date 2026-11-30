@@ -116,13 +116,14 @@ class _AddressFormState extends ConsumerState<_AddressForm> {
       isDefault: _isDefault,
     );
     try {
-      await ref
+      final saved = await ref
           .read(addressesProvider.notifier)
           .save(input, id: widget.address?.id);
       if (!mounted) return;
       ScaffoldMessenger.of(context)
           .showSnackBar(const SnackBar(content: Text('Dirección guardada.')));
-      context.pop();
+      // Quien abrió el formulario (por ejemplo, el pedido) recibe el id para elegirla.
+      context.pop(saved.id);
     } on Exception catch (error) {
       if (mounted) setState(() => _error = addressErrorMessage(error));
     } finally {

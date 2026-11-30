@@ -1,6 +1,9 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:fornea/core/network/api_client.dart';
+import 'package:fornea/core/network/api_exception.dart';
 import 'package:fornea/core/network/json_parsing.dart';
+import 'package:fornea/features/checkout/domain/order_request.dart';
+import 'package:fornea/features/orders/domain/order_detail.dart';
 import 'package:fornea/features/orders/domain/order_summary.dart';
 
 final ordersRepositoryProvider = Provider<OrdersRepository>(
@@ -26,4 +29,39 @@ class OrdersRepository {
       total: page.total,
     );
   }
+
+  /// Crea el pedido. [idempotencyKey] identifica este intento: si se repite con la misma clave y
+  /// el mismo contenido (doble toque, reintento sin red), el servidor devuelve el pedido ya creado
+  /// en vez de crear otro.
+  Future<OrderDetail> create(
+    OrderRequest request, {
+    required String idempotencyKey,
+  }) async => OrderDetail.fromJson(
+    await _api.post(
+      '/orders',
+      body: request.toJson(),
+      headers: {'Idempotency-Key': idempotencyKey},
+    ),
+  );
+
+  Future<OrderDetail> fetch(String id) async =>
+      OrderDetail.fromJson(await _api.get(_path(id)));
+
+  /// Solo mientras el local no lo haya aceptado; si no, `409 CANNOT_CANCEL`.
+  Future<OrderDetail> cancel(String id) async =>
+      OrderDetail.fromJson(await _api.post('${_path(id)}/cancel'));
+
+  /// Abre (o reutiliza) la sesión de pago de Stripe del pedido y devuelve su página segura.
+  /// Pagar allí no marca nada en la app: el servidor confirma el pago por el webhook de Stripe.
+  Future<Uri> startPayment(String id) async {
+    final data = await _api.post('${_path(id)}/payment-session');
+    return switch (data) {
+      // Solo se abre una página segura (https).
+      {'url': final String url} when Uri.tryParse(url)?.scheme == 'https' =>
+        Uri.parse(url),
+      _ => throw const UnexpectedResponseException('Pago no válido'),
+    };
+  }
+
+  static String _path(String id) => '/orders/${Uri.encodeComponent(id)}';
 }

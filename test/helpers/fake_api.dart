@@ -199,3 +199,46 @@ Map<String, Object?> meJson({
     'createdAt': '2026-03-14T10:00:00.000Z',
   },
 };
+
+/// Forma real de `GET /orders/{id}` (y de la respuesta al crear y cancelar).
+Map<String, Object?> orderJson({
+  String status = 'NEW',
+  String paymentMethod = 'CASH_PICKUP',
+  String paymentStatus = 'CASH_PENDING',
+}) => {
+  'id': 'o1',
+  'orderNumber': 1042,
+  'status': status,
+  'type': 'PICKUP',
+  'scheduledFor': null,
+  'estimatedReadyAt': '2026-12-01T19:30:00.000Z',
+  'notes': 'Sin cebolla',
+  'createdAt': '2026-12-01T19:10:00.000Z',
+  'delivery': null,
+  'items': [
+    {
+      'id': 'i1',
+      'productName': 'Margherita',
+      'quantity': 2,
+      'unitPrice': '9.50',
+      'lineTotal': '19.00',
+      'options': [
+        {'group': 'Tamaño', 'name': 'Familiar', 'priceDelta': '2.00'},
+      ],
+    },
+  ],
+  'discounts': <Object?>[],
+  'totals': {
+    'subtotal': '19.00',
+    'discount': '0.00',
+    'deliveryFee': '0.00',
+    'tax': '1.73',
+    'total': '19.00',
+  },
+  'payments': [
+    {'method': paymentMethod, 'status': paymentStatus, 'amount': '19.00'},
+  ],
+  'history': [
+    {'status': status, 'at': '2026-12-01T19:10:00.000Z'},
+  ],
+};

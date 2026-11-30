@@ -151,7 +151,12 @@ class _AddressPicker extends ConsumerWidget {
               ),
             ),
           OutlinedButton.icon(
-            onPressed: () => context.push(AppRoutes.newAddress),
+            onPressed: () async {
+              final draft = ref.read(checkoutDraftProvider.notifier);
+              // La dirección recién añadida queda elegida para este pedido.
+              final id = await context.push<String>(AppRoutes.newAddress);
+              if (id != null) draft.selectAddress(id);
+            },
             icon: const Icon(Icons.add),
             label: Text(
               list.isEmpty ? 'Añadir dirección' : 'Usar otra dirección',

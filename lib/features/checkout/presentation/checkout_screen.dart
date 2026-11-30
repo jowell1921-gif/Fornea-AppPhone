@@ -1,6 +1,9 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:fornea/core/formatting/money.dart';
 import 'package:fornea/core/navigation/app_routes.dart';
+import 'package:fornea/core/network/api_exception.dart';
 import 'package:fornea/core/network/error_messages.dart';
 import 'package:fornea/core/theme/app_spacing.dart';
 import 'package:fornea/core/widgets/empty_state.dart';
@@ -12,12 +15,15 @@ import 'package:fornea/features/auth/presentation/widgets/auth_form_parts.dart';
 import 'package:fornea/features/cart/domain/cart_line.dart';
 import 'package:fornea/features/cart/presentation/cart_controller.dart';
 import 'package:fornea/features/checkout/domain/checkout_rules.dart';
+import 'package:fornea/features/checkout/domain/order_request.dart';
 import 'package:fornea/features/checkout/presentation/checkout_providers.dart';
 import 'package:fornea/features/checkout/presentation/widgets/discounts_section.dart';
 import 'package:fornea/features/checkout/presentation/widgets/fulfilment_section.dart';
 import 'package:fornea/features/checkout/presentation/widgets/order_summary.dart';
 import 'package:fornea/features/checkout/presentation/widgets/payment_section.dart';
 import 'package:fornea/features/checkout/presentation/widgets/schedule_section.dart';
+import 'package:fornea/features/orders/presentation/order_error_message.dart';
+import 'package:fornea/features/orders/presentation/order_providers.dart';
 import 'package:fornea/features/profile/presentation/account_providers.dart';
 import 'package:fornea/features/profile/presentation/me_controller.dart';
 import 'package:fornea/features/profile/presentation/widgets/sign_in_required.dart';
@@ -197,11 +203,16 @@ class _CheckoutForm extends ConsumerWidget {
         _ConfirmBar(
           total: quote?.totals.total,
           online: payment == PaymentMethod.online,
-          onConfirm: canConfirm
-              ? () => ScaffoldMessenger.of(context).showSnackBar(
-                  const SnackBar(
-                    content: Text('Confirmar el pedido llega en la tarea 6.4.'),
-                  ),
+          request: canConfirm && payment != null
+              ? OrderRequest(
+                  items: [for (final line in lines) line.item],
+                  type: type,
+                  paymentMethod: payment,
+                  addressId: address?.id,
+                  scheduledFor: chosenSlot(draft, asapAvailable: asap),
+                  notes: draft.notes,
+                  couponCode: draft.couponCode,
+                  redemptionId: draft.redemptionId,
                 )
               : null,
         ),
@@ -210,21 +221,66 @@ class _CheckoutForm extends ConsumerWidget {
   }
 }
 
-class _ConfirmBar extends StatelessWidget {
+/// Barra fija con el total y «Confirmar». Crea el pedido; con pago online, abre después el pago
+/// desde la pantalla del pedido (allí sigue disponible si se sale sin pagar).
+class _ConfirmBar extends ConsumerStatefulWidget {
   const _ConfirmBar({
     required this.total,
     required this.online,
-    required this.onConfirm,
+    required this.request,
   });
 
   final String? total;
   final bool online;
-  final VoidCallback? onConfirm;
+
+  /// `null` mientras falte algo por elegir.
+  final OrderRequest? request;
+
+  @override
+  ConsumerState<_ConfirmBar> createState() => _ConfirmBarState();
+}
+
+class _ConfirmBarState extends ConsumerState<_ConfirmBar> {
+  bool _sending = false;
+  String? _error;
+
+  Future<void> _confirm(OrderRequest request) async {
+    setState(() {
+      _sending = true;
+      _error = null;
+    });
+    final router = GoRouter.of(context);
+    try {
+      final order = await ref.read(placeOrderProvider).call(request);
+      unawaited(
+        router.pushReplacement(
+          AppRoutes.order(
+            order.id,
+            pay: request.paymentMethod == PaymentMethod.online,
+          ),
+        ),
+      );
+    } on ApiException catch (error) {
+      if (!mounted) return;
+      setState(() {
+        _sending = false;
+        _error = orderErrorMessage(error);
+      });
+      // Algo cambió en el servidor (pausa, horario, precios…): se vuelve a consultar para que la
+      // pantalla muestre la situación real.
+      ref
+        ..invalidate(storeSettingsProvider)
+        ..invalidate(storeSlotsProvider)
+        ..invalidate(checkoutQuoteProvider);
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
-    final total = this.total;
-    final label = online ? 'PAGAR Y CONFIRMAR' : 'CONFIRMAR PEDIDO';
+    final total = widget.total;
+    final request = widget.request;
+    final error = _error;
+    final label = widget.online ? 'PAGAR Y CONFIRMAR' : 'CONFIRMAR PEDIDO';
 
     return Material(
       elevation: 8,
@@ -236,10 +292,20 @@ class _ConfirmBar extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
+              if (error != null) ...[
+                FormMessage(error, isError: true),
+                const SizedBox(height: AppSpacing.sm),
+              ],
               FilledButton(
-                onPressed: onConfirm,
+                onPressed: request == null || _sending
+                    ? null
+                    : () => _confirm(request),
                 child: Text(
-                  total == null ? label : '$label · ${formatEuro(total)}',
+                  _sending
+                      ? 'ENVIANDO PEDIDO…'
+                      : total == null
+                      ? label
+                      : '$label · ${formatEuro(total)}',
                 ),
               ),
               const SizedBox(height: AppSpacing.xs),
