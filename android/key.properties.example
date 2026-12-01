@@ -1,0 +1,7 @@
+# Plantilla. Copiar como android/key.properties (ignorado por Git) y rellenar.
+# Nunca subir el archivo real ni el .jks al repositorio.
+storePassword=CONTRASEÑA_DEL_ALMACÉN
+keyPassword=CONTRASEÑA_DE_LA_CLAVE
+keyAlias=upload
+# Ruta absoluta al .jks, FUERA del proyecto. En Windows, con barras / o dobles \\.
+storeFile=C:/Users/TU_USUARIO/fornea-keys/upload-keystore.jks

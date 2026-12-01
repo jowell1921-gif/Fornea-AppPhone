@@ -118,10 +118,31 @@ flutter build apk --release --target-platform android-arm64 --obfuscate --split-
   publicada**: sin ella no se pueden traducir los informes de fallos (`flutter symbolize`).
 - R8 (en `android/app/build.gradle.kts`) reduce y ofusca la parte Android.
 - Si el build falla con «package dev.flutter.plugins.integration_test does not exist» (pasa tras
-  ejecutar la prueba de extremo a extremo): `flutter clean` y volver a compilar.
+  `flutter test` o la prueba de extremo a extremo): `flutter clean` y volver a compilar.
 - Medir el rendimiento en el móvil: `flutter run --profile -d <serie> --dart-define-from-file=config/dev.json`
   y abrir DevTools (enlace que muestra la consola) → Performance. El modo profile solo permite
   HTTP sin cifrar hacia el PC (`localhost`), para poder medir contra el backend local.
+
+### Firma de Android (Google Play)
+
+El release se firma con la **clave de subida** del responsable del proyecto (Play App Signing:
+Google guarda la clave definitiva). El `.jks` y `android/key.properties` NO están en Git
+(`android/.gitignore`) y deben tener copia de seguridad: sin ellos no se pueden publicar
+actualizaciones (Google puede cambiar la clave de subida, pero es un trámite lento).
+
+1. Crear la clave (una sola vez), fuera del proyecto:
+   `& "C:\Program Files\Android\Android Studio1\jbr\bin\keytool.exe" -genkeypair -v -keystore "$env:USERPROFILE\fornea-keys\upload-keystore.jks" -storetype JKS -keyalg RSA -keysize 2048 -validity 10000 -alias upload`
+2. Copiar `android/key.properties.example` como `android/key.properties` y rellenarlo.
+3. Compilar el paquete para Google Play:
+   `flutter build appbundle --obfuscate --split-debug-info=build/symbols --dart-define-from-file=config/prod.json`
+   → `build/app/outputs/bundle/release/app-release.aab`.
+4. Comprobar la firma (desde Git Bash: en PowerShell la opción `-J` se rompe y el `keytool` en
+   español falla al imprimir):
+   `keytool -J-Duser.language=en -printcert -jarfile build/app/outputs/bundle/release/app-release.aab`
+   → `Owner: CN=…` con el titular, no `CN=Android Debug`.
+
+Sin `key.properties` el release se firma con la clave de depuración (Gradle avisa): sirve para
+probar, pero Google Play lo rechaza.
 
 ### Icono y pantalla de arranque
 
