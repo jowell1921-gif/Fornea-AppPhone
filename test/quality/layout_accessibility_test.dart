@@ -13,6 +13,7 @@ import 'package:fornea/features/home/presentation/home_screen.dart';
 import 'package:fornea/features/loyalty/presentation/club_screen.dart';
 import 'package:fornea/features/orders/presentation/order_detail_screen.dart';
 import 'package:fornea/features/orders/presentation/orders_screen.dart';
+import 'package:fornea/features/profile/presentation/delete_account_screen.dart';
 import 'package:fornea/features/profile/presentation/profile_screen.dart';
 import 'package:fornea/features/store/presentation/store_screen.dart';
 import 'package:material_ui/material_ui.dart';
@@ -240,6 +241,7 @@ final Map<String, Widget Function()> _screens = {
   'El local': StoreScreen.new,
   'Acceder': LoginScreen.new,
   'Crear cuenta': RegisterScreen.new,
+  'Eliminar mi cuenta': DeleteAccountScreen.new,
 };
 
 /// Pantallas que solo se abren sin sesión (con sesión se cierran solas).

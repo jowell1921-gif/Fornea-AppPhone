@@ -111,10 +111,11 @@ class ApiClient {
     }
   }
 
-  /// `DELETE`. La API responde `204` sin cuerpo, así que no devuelve nada.
-  Future<void> delete(String path) async {
+  /// `DELETE`. La API responde `204` sin cuerpo, así que no devuelve nada. Algunas operaciones
+  /// llevan cuerpo (eliminar la cuenta exige una confirmación).
+  Future<void> delete(String path, {Map<String, Object?>? body}) async {
     try {
-      await _dio.delete<Object?>(path);
+      await _dio.delete<Object?>(path, data: body);
     } on DioException catch (error) {
       throw _translate(error);
     }

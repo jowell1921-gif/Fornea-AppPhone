@@ -1,7 +1,15 @@
 # Propuesta G1 — Eliminar la cuenta (`DELETE /me`)
 
-**Estado:** propuesta (Fase 9, tarea 9.6). **No se ha modificado el backend ni la web.** Cada parte
-requiere la autorización expresa del responsable del proyecto.
+**Estado:** aprobada e **implementada** (2026-12-01) en el backend, la web y la app, con dos
+cambios respecto a esta propuesta:
+
+1. La página pública es **`/eliminar-cuenta`** (no `/cuenta/eliminar`): todo `/cuenta/*` exige sesión.
+2. `SUPABASE_SECRET_KEY` **no** se hace obligatoria (podría impedir arrancar producción si falta):
+   sin ella `DELETE /me` responde `503 ACCOUNT_DELETION_UNAVAILABLE` y el servidor avisa al arrancar
+   en producción. Para publicar la app, la clave debe estar configurada en el servidor.
+
+También: las cuentas con roles de personal (incluido el administrador de la demostración) reciben
+`409 STAFF_ACCOUNT`; el reintento es `npm run accounts:purge-auth`.
 
 ## 1. Por qué hace falta
 

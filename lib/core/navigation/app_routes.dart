@@ -34,6 +34,9 @@ abstract final class AppRoutes {
   /// «Editar mis datos» (pantalla completa).
   static const String editProfile = '/account/edit';
 
+  /// «Eliminar mi cuenta» (pantalla completa).
+  static const String deleteAccount = '/account/delete';
+
   /// Historiales completos de FORNEA CLUB (pantalla completa).
   static const String pointsHistory = '/account/points';
   static const String rewardsHistory = '/account/rewards';

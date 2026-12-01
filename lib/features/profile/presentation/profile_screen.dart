@@ -133,13 +133,22 @@ class _AccountSections extends ConsumerWidget {
       children: [
         content,
         const SizedBox(height: AppSpacing.sm),
-        Align(
-          alignment: AlignmentDirectional.centerEnd,
-          child: TextButton.icon(
-            onPressed: () => _signOut(context, ref),
-            icon: const Icon(Icons.logout),
-            label: const Text('Cerrar sesión'),
-          ),
+        Wrap(
+          alignment: WrapAlignment.end,
+          spacing: AppSpacing.sm,
+          children: [
+            // Google Play y App Store exigen poder eliminar la cuenta desde la app.
+            TextButton.icon(
+              onPressed: () => context.push(AppRoutes.deleteAccount),
+              icon: const Icon(Icons.delete_outline),
+              label: const Text('Eliminar mi cuenta'),
+            ),
+            TextButton.icon(
+              onPressed: () => _signOut(context, ref),
+              icon: const Icon(Icons.logout),
+              label: const Text('Cerrar sesión'),
+            ),
+          ],
         ),
       ],
     );

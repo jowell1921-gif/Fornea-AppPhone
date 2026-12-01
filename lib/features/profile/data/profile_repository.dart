@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:fornea/core/network/api_client.dart';
+import 'package:fornea/features/profile/domain/account_deletion.dart';
 import 'package:fornea/features/profile/domain/profile.dart';
 
 final profileRepositoryProvider = Provider<ProfileRepository>(
@@ -18,4 +19,9 @@ class ProfileRepository {
   /// Guarda los cambios y devuelve el perfil actualizado (con `profileComplete` recalculado).
   Future<Profile> updateMe(ProfileUpdate update) async =>
       Profile.fromJson(await _api.patch('/me', body: update.toJson()));
+
+  /// Elimina la cuenta: el servidor anonimiza los datos y borra el usuario de Supabase. Después
+  /// la sesión del dispositivo ya no vale y hay que cerrarla.
+  Future<void> deleteMe() =>
+      _api.delete('/me', body: {'confirm': deleteAccountConfirmation});
 }
