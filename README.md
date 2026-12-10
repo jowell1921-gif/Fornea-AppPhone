@@ -157,6 +157,10 @@ dart run flutter_native_splash:create
 
 Después, desinstala la app del móvil antes de instalarla (el escritorio guarda el icono antiguo).
 
+La pantalla de arranque nativa es solo blanca. Después, la app muestra su bienvenida
+(`lib/features/splash/`): la pizza animada de `assets/animations/pizza.json` (Lottie) durante
+5 s desde que está en pantalla; con «Quitar animaciones» en el sistema se entra directamente.
+
 ## Estructura
 
 ```

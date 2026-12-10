@@ -10,6 +10,7 @@
 // una cuenta de pruebas con el perfil completo.
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fornea/features/catalog/presentation/widgets/product_card.dart';
+import 'package:fornea/features/splash/presentation/launch_splash.dart';
 import 'package:fornea/main.dart' as app;
 import 'package:integration_test/integration_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -28,6 +29,8 @@ void main() {
     }
     await app.main();
     await _waitFor(tester, find.byType(NavigationBar));
+    // La pizza de bienvenida tapa la app unos segundos: esperar a que se vaya antes de tocar.
+    await _waitFor(tester, find.byType(LaunchSplash), present: false);
 
     await _signIn(tester);
     await _emptyCart(tester);
@@ -61,19 +64,24 @@ void main() {
   });
 }
 
-/// Repite fotogramas hasta que aparece [finder] (las peticiones son reales y la app tiene
+/// Repite fotogramas hasta que aparece [finder] (o desaparece, con `present: false`) (las peticiones son reales y la app tiene
 /// animaciones continuas, así que no se puede esperar a que «se asiente»).
 Future<void> _waitFor(
   WidgetTester tester,
   Finder finder, {
   Duration timeout = const Duration(seconds: 30),
+  bool present = true,
 }) async {
   final end = DateTime.now().add(timeout);
   while (DateTime.now().isBefore(end)) {
     await tester.pump(const Duration(milliseconds: 200));
-    if (finder.evaluate().isNotEmpty) return;
+    if (finder.evaluate().isNotEmpty == present) return;
   }
-  fail('No apareció a tiempo: $finder');
+  fail(
+    present
+        ? 'No apareció a tiempo: $finder'
+        : 'No desapareció a tiempo: $finder',
+  );
 }
 
 Future<void> _tap(WidgetTester tester, Finder finder) async {

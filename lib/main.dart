@@ -7,6 +7,7 @@ import 'package:fornea/core/theme/font_licenses.dart';
 import 'package:fornea/features/auth/data/auth_callback.dart';
 import 'package:fornea/features/auth/data/auth_providers.dart';
 import 'package:fornea/features/auth/data/secure_session_storage.dart';
+import 'package:fornea/features/splash/presentation/launch_splash.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
@@ -14,6 +15,8 @@ Future<void> main() async {
   // Necesario antes de usar plugins (almacenamiento seguro) sin haber llamado aún a runApp.
   WidgetsFlutterBinding.ensureInitialized();
   registerFontLicenses();
+  // La pizza de bienvenida se carga mientras se recupera la sesión.
+  LaunchSplash.preload();
   final supabase = await _initSupabase();
 
   // ProviderScope guarda el estado de todos los providers de Riverpod; envuelve toda la app.

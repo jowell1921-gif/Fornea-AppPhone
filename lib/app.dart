@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:fornea/core/navigation/app_router.dart';
 import 'package:fornea/core/theme/app_theme.dart';
 import 'package:fornea/features/cart/presentation/cart_sync.dart';
+import 'package:fornea/features/splash/presentation/launch_splash.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Widget raíz de la aplicación: aplica el tema de FORNEA y conecta la navegación.
@@ -19,6 +20,9 @@ class ForneaApp extends ConsumerWidget {
       title: 'FORNEA',
       theme: AppTheme.light(),
       routerConfig: ref.watch(appRouterProvider),
+      // La pizza animada al abrir la app, por encima de todas las pantallas.
+      builder: (context, child) =>
+          LaunchSplash(child: child ?? const SizedBox.shrink()),
     );
   }
 }

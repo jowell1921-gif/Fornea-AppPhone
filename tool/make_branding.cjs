@@ -33,13 +33,7 @@ async function onCanvas(size, background, image, file) {
   await onCanvas(1024, WHITE, await fullLogo(880, 880), 'icon.png');
   // Icono adaptativo de Android: el sistema recorta los bordes; el logotipo queda en la zona segura.
   await onCanvas(1024, CLEAR, await fullLogo(640, 640), 'icon_foreground.png');
-  // Arranque en Android 12+: el sistema muestra la imagen dentro de un círculo.
-  await onCanvas(1152, CLEAR, await fullLogo(720, 720), 'splash_android12.png');
-  // Arranque en el resto: el logotipo completo.
-  await sharp(logo)
-    .trim()
-    .resize(768, 768, { fit: 'inside' })
-    .png(PNG)
-    .toFile(path.join(outDir, 'splash.png'));
-  console.log('creado splash.png');
+  // Arranque nativo en Android 12+: imagen transparente sobre blanco. Si no hay imagen, el
+  // sistema pondría el icono; así el arranque es solo blanco y lo primero que se ve es la pizza.
+  await onCanvas(1152, CLEAR, await sharp({ create: { width: 1, height: 1, channels: 4, background: CLEAR } }).png().toBuffer(), 'splash_blank.png');
 })().catch((e) => { console.error(e.message); process.exit(1); });

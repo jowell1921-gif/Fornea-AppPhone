@@ -1,13 +1,13 @@
-# Pantalla de arranque nativa (lo primero que se ve, mientras Flutter se inicia): fondo crema y el
-# logotipo de FORNEA. Regenerar tras cambiar las imágenes de assets/branding/:
+# Pantalla de arranque nativa (lo primero que se ve, mientras Flutter se inicia): SOLO blanco.
+# Después la app muestra su bienvenida (la pizza animada y el logotipo, en LaunchSplash), así
+# que el logotipo no aparece dos veces. Regenerar tras cambiar este archivo:
 #   dart run flutter_native_splash:create
 flutter_native_splash:
   color: "#FFFFFF"
-  image: assets/branding/splash.png
-  # Android 12+ muestra siempre el icono dentro de un círculo: allí va solo el horno.
+  # Android 12+ siempre muestra una imagen (sin ella, el icono de la app): va una transparente.
   android_12:
     color: "#FFFFFF"
-    image: assets/branding/splash_android12.png
+    image: assets/branding/splash_blank.png
     icon_background_color: "#FFFFFF"
   android: true
   ios: true
